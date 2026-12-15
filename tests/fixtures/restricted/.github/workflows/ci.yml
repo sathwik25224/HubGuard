@@ -1,0 +1,16 @@
+name: Synthetic restricted example
+on:
+  push:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo synthetic-isolated-only
+  checkout:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo synthetic-checkout-only

@@ -1,0 +1,7 @@
+name: Synthetic unknown default example
+on: pull_request_target
+jobs:
+  unknown:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo synthetic-only

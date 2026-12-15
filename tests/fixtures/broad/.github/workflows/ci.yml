@@ -1,0 +1,14 @@
+name: Synthetic broad permission example
+on: [push, pull_request]
+permissions: write-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - run: echo synthetic-build-only
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo synthetic-release-only

@@ -1,0 +1,7 @@
+on: push
+permissions:
+  contents: read
+  contents: write
+jobs:
+  invalid:
+    runs-on: ubuntu-latest

@@ -1,0 +1,130 @@
+# Report format 1.0
+
+`privguard scan PATH --format json` writes one JSON object and a trailing newline to
+stdout. Keys are sorted, indentation is two spaces, and all non-ASCII/control
+characters are escaped. Reports have no timestamp, target root, absolute path,
+workflow name, command text, environment value or source excerpt. The same bytes
+and filenames produce the same report with the same scanner/catalog version.
+
+## Envelope
+
+| Field | Meaning |
+| --- | --- |
+| `schema_version` | `"1.0"`; consumers should reject unknown major versions |
+| `scanner_version` | `"0.1.1"`; catalog/rule changes may change comparisons |
+| `scan_status` | `complete`, `incomplete`, or `no_workflows` |
+| `runtime_access` | Always `unknown` in Day 1 |
+| `files_discovered` | Number of matching direct entries, including refused entries |
+| `files_attempted` | Matching entries attempted, at most 100 |
+| `files_parsed` | Files with accepted YAML and basic workflow shape, even if permission values are unsupported |
+| `files_skipped` | Entries beyond the 100-entry cap |
+| `summary` | Counts of `jobs`, `findings`, `diagnostics` |
+| `workflows` | Accepted workflow records, in filename order |
+| `jobs` | Job records, ordered by file then job ID; includes clean jobs |
+| `diagnostics` | Input/discovery issues; any issue makes the scan incomplete |
+| `limitations` | Explicit limits on conclusions |
+
+Counts may reflect partial enumeration if directory enumeration fails; the diagnostic
+and `incomplete` status are authoritative. `files_attempted - files_parsed` includes
+unreadable and rejected files. `files_skipped` counts the file-count cap overflow
+only. A `report_limit` diagnostic means analysis stopped at 1,000 reported jobs or
+20,000 stored explicit/normalized permission rows. Discovered/attempted files may
+already have been read, and a workflow's `job_count` can exceed its number of emitted
+jobs. Do not interpret missing jobs after this diagnostic as clean or deleted.
+Oversized job/trigger identifiers (over 128 characters) or trigger lists (over 64
+names) reject that file with `identifier_limit`. These are local safety limits.
+
+`complete` means every selected workflow was reviewed within supported syntax; it
+does not mean no findings or verified runtime safety. `no_workflows` has no workflow
+records and exit 2. Input diagnostics and cap overflow have `incomplete` and exit 2.
+Findings in a complete scan do not change exit 0. Exit 1 is reserved.
+
+## Workflow and job records
+
+A workflow records `file` relative to the target, sorted unique `triggers`,
+`workflow_permissions` and `job_count`. Trigger filter values are not emitted.
+
+A job records `file`, `job_id`, `triggers`, the job-key `source_location`, its original
+`job_permissions` block, `permission_source` (`job`, `workflow`, `default`), normalized
+`permissions`, `findings`, `assessment`, `runtime_access` and `limitations`.
+`assessment` is `complete` or `incomplete` for the selected permission block only.
+For example, a valid overriding job can be assessed while an unsupported workflow
+block still makes the overall scan incomplete. Always inspect the envelope status.
+
+A permission block has:
+
+- `kind`: `absent`, `empty`, `read-all`, `write-all`, `mapping`, or `invalid`.
+- `source_location`: position of the `permissions` key, or null if absent.
+- `declarations`: only explicit scope entries, sorted by scope. Each contains
+  `scope`, `declared_level`, `supported`, and its scope-key `source_location`.
+- `valid`: false for invalid syntax, unsupported scopes or invalid scope levels.
+
+Each normalized permission has `scope`, `declared_level`, `supported`, `derivation`
+and `source_location`. `derivation` is `explicit`, `omitted`, `shorthand`,
+`unknown_default` or `invalid`. Configurable scopes omitted from an explicit block
+are `none`; their source points to that block. Shorthand rows also point to the
+block. Missing both blocks emits one `scope: "*"`, `declared_level: "unknown"` row
+with null source rather than fabricating per-scope defaults.
+
+Levels are `read`, `write`, `none`, `unknown`, or null for arbitrary invalid input.
+A known level invalid for a special scope, such as `id-token: read`, remains visible
+with `supported: false`. Unknown valid scope identifiers remain visible; malformed
+scope names become `[invalid-scope]`. There may be multiple redacted entries, so do
+not use that placeholder as a unique identifier. Invalid blocks are not inherited
+past and do not generate PG003 as though they were absent.
+
+## Findings and diagnostics
+
+Each finding is self-contained: `file`, `job_id`, `triggers`, `scope`,
+`declared_level`, `source_location`, `permission_source`, `rule_id`, `severity`,
+`category`, `reason`, and `limitations`. A PG001 finding uses scope `*` and level
+`write-all`; PG002 uses its explicit scope and `write`; PG003 uses `*` and `unknown`.
+Locations have one-based `line` and `column`. A missing declaration has null
+location; the containing job's own location is still available in the job record.
+
+Diagnostics contain `code`, a fixed `message`, nullable `file`, `job_id`, `scope`
+and `source_location`. File-level YAML errors suppress jobs for that file. Scope
+issues preserve the workflow/job record where possible. Diagnostic codes currently
+include `invalid_target`, `unsafe_workflow_path`, `unsupported_platform`,
+`discovery_error`, `nonregular_file`, `file_read_error`, `file_changed`,
+`file_count_limit`, `file_size_limit`, `token_limit`, `depth_limit`,
+`invalid_encoding`, `invalid_yaml`, `invalid_workflow`, `invalid_triggers`,
+`invalid_jobs`, `invalid_job`, `duplicate_key`, `duplicate_anchor`,
+`unsupported_alias`, `unsupported_tag`, `unsupported_merge`, `unsupported_key`,
+`unsupported_directive`, `multiple_documents`, `invalid_permissions`,
+`unsupported_scope`, `invalid_scope_level`, `identifier_limit`, and `report_limit`.
+
+Diagnostics are ordered by file, job ID, line, scope and code. Findings are ordered
+by scope within each job. Compare jobs by `(file, job_id)` and permissions by scope
+under the same schema/scanner versions. Keep unsupported entries and overall status
+in comparisons; an incomplete scan must never be interpreted as removing findings.
+
+## Example from the broad fixture
+
+The complete report is generated with:
+
+```bash
+privguard scan tests/fixtures/broad --format json > outputs/day1-demo.json
+```
+
+Selected actual finding fields (not a standalone full report):
+
+```json
+{
+  "file": ".github/workflows/ci.yml",
+  "job_id": "release",
+  "permission_source": "workflow",
+  "rule_id": "PG001",
+  "scope": "*",
+  "declared_level": "write-all",
+  "severity": "warning",
+  "source_location": {"column": 1, "line": 3}
+}
+```
+
+The `build` job is also present with `findings: []`, `contents: read` sourced from
+line 8 and omitted scopes `none` sourced from line 7. Top-level summary is
+`{"diagnostics": 0, "findings": 1, "jobs": 2}` and runtime access remains `unknown`.
+
+JSON escaping is an output transport protection, not a trust upgrade. Consumers
+must escape decoded strings again for their presentation context.

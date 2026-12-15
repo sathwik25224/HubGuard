@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling==1.28.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "privguard"
+version = "0.1.1"
+description = "Local, read-only GitHub Actions permission declaration reviewer"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["ruamel.yaml==0.19.1"]
+
+[project.scripts]
+privguard = "privguard.cli:main"
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+build = ["hatchling==1.28.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/privguard"]
