@@ -1,18 +1,73 @@
-# PrivGuard
+# HubGuard
 
-PrivGuard reviews **declared GitHub Actions permissions** in local workflow files.
-It reports broad declarations, sensitive capabilities to review, and unknown defaults.
-It includes jobs with no findings. It does not determine what GitHub grants at runtime.
+**Local, read-only permission reviews for GitHub Actions.**
 
-Day 1 is an installable Python 3.12 CLI with deterministic JSON, bounded YAML parsing,
-synthetic fixtures and pytest regression tests. There is no web UI, AI integration,
-network dependency at scan time, workflow execution or target modification.
+HubGuard helps repository maintainers identify jobs that declare broad access,
+review sensitive write capabilities, and trace each declaration to its workflow
+file and source line. It scans a local checkout and produces readable text or
+structured JSON without executing workflows or contacting GitHub.
 
-## Setup and run
+**Declared permissions are not runtime grants.** Repository settings, fork
+restrictions, actor context and other platform policies can affect actual access.
+Every report keeps runtime access explicitly `unknown`.
 
-Run these commands from this trusted project directory on Linux with Python/pip
-available. The bootstrap downloads dependencies; scanning subsequently works offline.
-The following keeps tooling, downloaded Python and caches inside this project:
+The repository is named **HubGuard**. The Python package and command are currently
+named **`privguard`**; the commands below use that installed interface.
+
+| Status | Details |
+| --- | --- |
+| Current version | `0.1.1` — initial permission-review milestone |
+| Runtime | Python `3.12` |
+| Verified platform | Linux |
+| Scan behavior | Offline, read-only; no GitHub token required |
+| Reports | Text and deterministic JSON, schema `1.0` |
+| Regression suite | 128 tests passed; none skipped in the latest local verification |
+
+[Why HubGuard](#why-hubguard) · [Quick start](#quick-start) ·
+[Usage](#usage) · [Example](#example-review) · [Rules](#review-rules) ·
+[Permission model](#permission-model) · [Security](#security-and-input-limits) ·
+[Development](#development) · [Roadmap](#roadmap)
+
+## Why HubGuard
+
+Permission declarations can be spread across workflow and job blocks. An explicit
+job block replaces the workflow block, and an omitted block may leave access to
+repository defaults. Reading a single `permissions:` line rarely explains every
+job in a workflow.
+
+HubGuard answers four practical questions:
+
+- Which jobs select a broad `write-all` declaration?
+- Which jobs explicitly request sensitive write capabilities that need review?
+- Where was each permission configured, and did it come from the job or workflow?
+- Which jobs rely on defaults that cannot be established from local files?
+
+Clean jobs are included alongside findings. Unsupported input and incomplete scans
+are reported explicitly, so missing results cannot be mistaken for a clean review.
+
+## Quick start
+
+Requirements: **Python 3.12**, **uv**, and a Linux environment. Install dependencies
+from this trusted project checkout; pass other repositories only to `scan`.
+
+```bash
+git clone https://github.com/sathwik25224/HubGuard.git
+cd HubGuard
+uv sync --locked --python 3.12
+source .venv/bin/activate
+
+privguard scan tests/fixtures/broad --format json
+```
+
+The example exits `0` and reports two jobs with one PG001 finding. Installation may
+need network access; scanning does not. This installs the package from the source
+checkout using `uv.lock`, not from a public package named `privguard`.
+
+<details>
+<summary>Project-local setup if uv or Python 3.12 is not installed</summary>
+
+Run these commands from the cloned HubGuard directory with Python/pip available.
+They keep tooling, downloaded Python and caches inside the project:
 
 ```bash
 python3 -m pip install --upgrade --no-cache-dir --only-binary=:all: --target work/tooling 'uv==0.13.15'
@@ -23,137 +78,244 @@ export PATH="$PWD/work/tooling/bin:$PATH"
 uv python install 3.12
 uv sync --locked --python 3.12
 source .venv/bin/activate
-python --version
-pytest -q
+```
+
+Bootstrap commands download software; follow your environment's network policy.
+
+</details>
+
+## Usage
+
+Scan an existing local repository:
+
+```bash
+privguard scan /path/to/repository
+privguard scan /path/to/repository --format json
+python -m privguard scan /path/to/repository --format json
+privguard --help
+privguard --version
+```
+
+Only direct, lowercase `.yml` and `.yaml` files under
+`/path/to/repository/.github/workflows/` are reviewed, in filename order. Nested
+workflow directories and other extensions are not scanned.
+
+Save a report to a separate, trusted output directory:
+
+```bash
+mkdir -p outputs
+privguard scan tests/fixtures/broad --format json > outputs/permission-report.json
+```
+
+Keep saved reports outside the scanned repository. The scanner writes reports to
+stdout and does not create or modify target files.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Complete scan, with or without findings |
+| `1` | Reserved for future policy violations; not used in this version |
+| `2` | Invalid input or arguments, incomplete scan, or no workflows |
+
+`no_workflows` is a distinct report status, not a successful clean scan. Missing
+workflow directories in an existing target produce `no_workflows`; a missing or
+unsafe target produces `incomplete`. Check `scan_status` before using findings.
+
+## Example review
+
+The [broad fixture](tests/fixtures/broad/.github/workflows/ci.yml) declares
+`permissions: write-all` at workflow level. Its `build` job overrides that block
+with `contents: read`, while `release` inherits it.
+
+```bash
 privguard scan tests/fixtures/broad --format json
 ```
 
-If uv and Python 3.12 are already installed, start with `uv sync --locked --python 3.12`
-and activate `.venv`. `uv.lock` fixes runtime and test dependency versions and hashes.
-Python 3.12 is required (`>=3.12,<3.13`). Runtime parsing uses pure-Python
-`ruamel.yaml==0.19.1`; pytest is pinned to `9.2.0`. The optional `build` group locks
-the backend and its transitive dependencies as well. For a reproducible local build:
+| Job | Selected declaration | Source | Result |
+| --- | --- | --- | --- |
+| `build` | `contents: read`; other configurable scopes `none` | Job block, lines 7–8 | No findings |
+| `release` | `write-all` | Workflow block, line 3 | PG001: broad access needs review |
+
+Excerpt from the actual JSON report:
+
+```json
+{
+  "schema_version": "1.0",
+  "scanner_version": "0.1.1",
+  "scan_status": "complete",
+  "runtime_access": "unknown",
+  "summary": {
+    "diagnostics": 0,
+    "findings": 1,
+    "jobs": 2
+  }
+}
+```
+
+The full report includes relative file paths, job IDs, trigger names, explicit and
+normalized permissions, source locations, findings, diagnostics and limitations.
+It includes the clean `build` job. See the [report format](docs/report-format.md)
+for field definitions and comparison guidance.
+
+## Review rules
+
+| Rule | Severity | Meaning |
+| --- | --- | --- |
+| **PG001** | Warning | Job selects `write-all`; review whether narrower scopes suffice |
+| **PG002** | Notice | Explicit `contents`, `packages` or `id-token` write; review whether the capability is needed |
+| **PG003** | Notice | Neither job nor workflow declares permissions; the configured default is unknown |
+
+PG001 is emitted once per affected job. PG002 does not repeat the expanded scopes
+of `write-all`. An explicit sensitive capability can be legitimate; a finding is
+not a confirmed exploit. Other scoped writes remain visible in the report but are
+outside the current PG002 rule coverage.
+
+`id-token: write` permits requesting an OIDC token. It does **not** establish cloud
+access; the cloud provider's trust policy needs a separate review.
+
+## Permission model
+
+| Declaration | Interpretation |
+| --- | --- |
+| Job block present | Replaces the entire workflow block |
+| Job block absent | Inherits the workflow block, if present |
+| Both blocks absent | Unknown default; PG003 |
+| `{}` | `none` for all cataloged configurable scopes |
+| Scoped mapping | Listed levels apply; omitted configurable scopes become `none` |
+| `read-all` | `read` where supported, `none` for write-only capabilities |
+| `write-all` | `write` where supported, `read` for read-only scopes |
+
+Nulls, expressions, sequences and arbitrary permission values are invalid. An
+invalid explicit job block remains invalid rather than falling back to its parent.
+Unknown identifier-shaped scopes stay visible as unsupported and make the scan
+incomplete; malformed scope names are redacted and arbitrary values are not echoed.
+
+The scope catalog includes `actions`, `artifact-metadata`, `attestations`, `checks`,
+`code-quality`, `contents`, `copilot-requests`, `deployments`, `discussions`,
+`id-token`, `issues`, `models`, `packages`, `pages`, `pull-requests`,
+`security-events`, `statuses` and `vulnerability-alerts`.
+
+Most scopes accept `read`, `write` and `none`. `id-token` and `copilot-requests`
+accept only `write`/`none`; `models` and `vulnerability-alerts` accept only
+`read`/`none`. Shorthand expansion describes declarations against this catalog,
+not observed token grants. Trigger names alone never change the access assessment.
+
+The catalog was checked on 2026-12-15 against
+[GitHub workflow permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions)
+and the [OIDC reference](https://docs.github.com/en/actions/reference/security/oidc#workflow-permissions-for-the-requesting-the-oidc-token).
+The `models: read` compatibility entry is also documented in
+[GitHub's Models in Actions article](https://blog.github.com/ai-and-ml/generative-ai/automate-your-project-with-github-models-in-actions/).
+Catalog updates are explicit code changes; scans never fetch external definitions.
+
+## Security and input limits
+
+Workflow contents, comments, filenames and reports are treated as untrusted data.
+The scanner does not execute workflows, import target code, evaluate expressions,
+fetch actions, inspect secrets, access accounts or modify repositories.
+
+The parser uses pure-Python safe YAML 1.2 and preserves the `on` key and one-based
+source locations. Byte, token and container-depth checks run before syntax-tree
+composition. No YAML object constructors are called.
+
+| Limit | Behavior |
+| --- | --- |
+| 100 workflow entries | Attempt the first 100 in filename order; mark overflow incomplete |
+| 256 KiB per file | Reject oversized files; reads are bounded to detect growth |
+| 20,000 tokens per file | Reject before tree composition |
+| 40 nested containers | Reject before tree composition; root counts as one |
+| 128 characters per job/trigger identifier | Reject that workflow if exceeded |
+| 64 trigger names per file | Reject that workflow if exceeded |
+| 1,000 jobs and 20,000 permission rows per scan | Retain prior results, stop analysis and mark incomplete |
+
+Permission-row limits include explicit declarations and normalized rows. These are
+local safety limits, not claims about GitHub's schema limits.
+
+Symlinks are refused in target path components, workflow directories and workflow
+files. Nonregular entries, including FIFOs, are rejected. POSIX directory
+file descriptors, no-follow opens and change checks protect file traversal.
+
+Unsupported YAML includes duplicate keys, repeated anchors, aliases, merge keys
+(including quoted `<<`), all explicit tags, multiple documents, non-string mapping
+keys, non-UTF-8 input and non-1.2 directives. These restrictions also apply to
+otherwise ignored workflow sections. A unique unused anchor is allowed.
+
+Diagnostics use fixed messages without source excerpts or raw parser/OS errors.
+Reports omit raw commands, environment values and absolute target paths. Untrusted
+strings are ASCII-escaped in both text and JSON. Consumers must escape decoded
+strings again for their own display context.
+
+### Current limitations
+
+- This is a permission reviewer, not a full GitHub Actions schema validator or a
+  guarantee that a workflow is safe.
+- Repository/organization settings, actor context, fork restrictions, implicit
+  platform access and GitHub Enterprise version differences are not inspected.
+- Reusable-workflow permission propagation, action behavior, expressions and cloud
+  authorization are not resolved.
+- Linux is verified. Non-POSIX systems fail closed; other POSIX platforms are
+  unverified.
+- A concurrently edited directory is not an atomic snapshot. Directory enumeration
+  duration is not separately bounded, and hostile/network filesystems are unverified.
+- Automatic remediation, comparison baselines and policy-gating exit code `1` are
+  not implemented yet.
+
+## Development
+
+Run checks from this trusted checkout with the virtual environment activated:
+
+```bash
+pytest -q
+privguard scan tests/fixtures/broad --format json
+privguard scan tests/fixtures/restricted --format json
+privguard scan tests/fixtures/inherited --format json
+privguard scan tests/fixtures/invalid --format json
+```
+
+The invalid fixture intentionally exits `2`. Fixtures are synthetic and are never
+executed. The regression suite covers permission replacement/inheritance, unknown
+defaults, YAML restrictions, source lines, filesystem boundaries, resource limits,
+deterministic output, terminal escaping and read-only/offline scan behavior.
+
+Runtime parsing uses `ruamel.yaml==0.19.1`; tests use `pytest==9.2.0`. Versions and
+artifact hashes are fixed in `uv.lock`. The optional `build` dependency group also
+locks the build backend and its dependencies:
 
 ```bash
 uv sync --locked --group build --python 3.12
 uv build --no-build-isolation --out-dir work/dist
 ```
 
-Run the test/build tools only in the trusted project. Dependency installation needs
-an approved package index; the scanner itself never contacts one.
+After the dependencies are cached, these commands also support `--offline`.
+The wheel has been installed and exercised in a separate environment, outside the
+source directory. The current local verification recorded **128 passed, 0 failed,
+0 skipped**. Detailed implementation history, security review and remaining manual
+checks are in [progress notes](docs/progress.md).
 
-```bash
-privguard scan /path/to/local/repository
-privguard scan tests/fixtures/restricted --format json
-python -m privguard scan tests/fixtures/inherited --format json
-privguard scan tests/fixtures/invalid --format json
-```
+### Project structure
 
-The last command intentionally exits 2 for a duplicate YAML key. To save a report,
-explicitly redirect stdout to a separate, trusted output path, never into the target:
-
-```bash
-mkdir -p outputs
-privguard scan tests/fixtures/broad --format json > outputs/day1-demo.json
-```
-
-The broad demo has two jobs: `build` explicitly replaces workflow `write-all` with
-`contents: read` (other configurable scopes become `none`); `release` inherits the
-workflow block on line 3 and receives exactly one PG001. The scan exits 0.
-
-| Exit | Meaning |
+| Path | Purpose |
 | --- | --- |
-| 0 | Complete review, with or without findings |
-| 1 | Reserved for future policy violations; never returned by this milestone |
-| 2 | Incomplete/invalid input, invalid CLI arguments, or `no_workflows` |
+| `src/privguard/cli.py` | CLI, scan orchestration and report rendering |
+| `src/privguard/discovery.py` | Bounded, read-only workflow discovery |
+| `src/privguard/parser.py` | YAML preflight, syntax tree and source locations |
+| `src/privguard/permissions.py` | Scope validation and declaration precedence |
+| `src/privguard/rules.py` | PG001–PG003 review rules |
+| `src/privguard/models.py` | Structured report types and limitations |
+| `tests/` | Regression tests and four synthetic fixture repositories |
+| `docs/` | Report schema, implementation history and review checklist |
+| `pyproject.toml`, `uv.lock` | Package configuration and locked dependencies |
 
-`no_workflows` is a distinct status, not a successful clean scan. Missing workflow
-directories in an existing target have this status; a missing/unsafe target is
-`incomplete`. Consumers must check status before interpreting findings or empty lists.
+When contributing, keep scan-time behavior offline and read-only, add synthetic
+regressions for behavior changes, and update the report documentation if semantics
+change. Generated environments, caches, build artifacts and local review evidence
+under `work/` and `outputs/` are excluded from Git.
 
-## Permission interpretation
+## Roadmap
 
-A job's explicit permission block replaces the entire workflow block. `{}` means
-`none` for every cataloged configurable scope. Explicit mappings make omitted
-configurable scopes `none`. An absent job block inherits the workflow block; if both
-are absent, the default is unknown. Null, expressions, sequences and arbitrary
-permission values are invalid, not another spelling of absence.
+1. Compare reports and baselines while preserving incomplete and unsupported states.
+2. Add explicit policy configuration and separately tested exit-code `1` behavior.
+3. Expand local reusable-workflow context, scope-catalog maintenance and platform
+   coverage without executing workflows or adding network dependence to scans.
 
-The catalog covers `actions`, `artifact-metadata`, `attestations`, `checks`,
-`code-quality`, `contents`, `copilot-requests`, `deployments`, `discussions`,
-`id-token`, `issues`, `models`, `packages`, `pages`, `pull-requests`,
-`security-events`, `statuses` and `vulnerability-alerts`. Most allow
-`read`, `write`, `none`; `id-token` and `copilot-requests` allow only `write`/`none`;
-`models` and `vulnerability-alerts` allow only `read`/`none`.
+## License
 
-`read-all` expands to `read` where supported and `none` for write-only capabilities.
-`write-all` expands to `write` where supported and `read` for read-only scopes. These
-are normalized declarations against this catalog, not observations of token grants.
-Unknown identifier-shaped scopes remain visible as unsupported and make the scan
-incomplete. Invalid scope names are redacted; arbitrary invalid values are never echoed.
-
-| Rule | Severity/category | Meaning |
-| --- | --- | --- |
-| PG001 | warning / broad_access | Selected block is `write-all`; one finding per affected job |
-| PG002 | notice / capability_review | Explicit `contents`, `packages` or `id-token` write; may be legitimate |
-| PG003 | notice / unknown_default | Both permission blocks are absent |
-
-PG002 is not generated for the expansion of `write-all`. Other scoped writes are
-reported as declarations but are outside Day 1 PG002 coverage. No rule claims a
-confirmed exploit. `id-token: write` permits requesting an OIDC token and does not
-establish cloud access; cloud trust policies need separate review.
-
-Syntax was checked against [GitHub workflow permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions)
-and the [OIDC reference](https://docs.github.com/en/actions/reference/security/oidc#workflow-permissions-for-the-requesting-the-oidc-token)
-on 2026-12-15. The `models: read` compatibility entry is also documented in
-[GitHub's Models in Actions article](https://blog.github.com/ai-and-ml/generative-ai/automate-your-project-with-github-models-in-actions/).
-This is a frozen catalog; it is not fetched or updated during scans.
-
-## Input boundary and unsupported cases
-
-- Read only direct, lowercase `.yml`/`.yaml` entries under `PATH/.github/workflows`,
-  ordered by filename. Nested directories and other extensions are not scanned.
-- Attempt at most 100 matching entries, including invalid entries. On overflow,
-  select the first 100 in stable order, report skipped count and mark incomplete.
-- Reject files over 262,144 bytes (256 KiB) before reading; bound reads to one byte
-  past that limit to detect growth. Reject nonregular entries, including FIFOs.
-- Refuse symlinks in the target's path components, `.github`, `workflows` and files.
-  POSIX directory descriptors and `O_NOFOLLOW` protect component traversal; files
-  are checked before and after opening and reading. No target write handles are used.
-- Use ruamel.yaml's pure-Python safe YAML 1.2 parser. Preflight at most 20,000
-  scanner tokens and 40 nested mapping/sequence containers (root counts as one)
-  before composing a syntax tree. No YAML object constructors are called.
-- Bound report expansion to 1,000 jobs and 20,000 total explicit/normalized
-  permission rows across a scan. On overflow, retain prior results, stop analysis
-  and report `incomplete`. Job and trigger identifiers are limited to 128 characters;
-  at most 64 trigger names are accepted per file. These are local safety limits,
-  not claims about GitHub's schema limits.
-- Accept UTF-8 (optional BOM). Preserve `on` as a string and one-based source marks.
-  Reject duplicate keys anywhere, all explicit tags (including standard tags),
-  multiple documents, aliases, merge keys (including quoted `<<`), non-string map
-  keys, non-1.2 directives and repeated anchors. An unused unique anchor is allowed.
-- Invalid YAML/workflow shape rejects that whole file; other readable files still
-  produce results. Unsupported permission blocks retain structured diagnostic data.
-- Never print YAML excerpts, comments, `run` commands, environment values, absolute
-  target paths or raw parser exceptions. JSON and text escape untrusted filenames,
-  control characters, non-ASCII characters and undecodable filename bytes.
-
-Reports and filenames remain untrusted data, including after JSON decoding; render
-them as text rather than terminal commands, HTML or executable instructions.
-There is no auto-fix, target import, expression evaluation, action fetching,
-secret inspection, account access, push or deployment. Installation builds only
-this trusted project; pass repositories to `scan`, not to a package installer.
-
-This is not full workflow schema validation. Repository settings, fork restrictions,
-actor context, implicit platform access, reusable-workflow permission propagation,
-action internals and cloud authorization remain unknown. A trigger name alone never
-changes the reported access. Enterprise-version differences are not detected.
-Non-POSIX systems fail closed; Linux is the verified platform. A concurrently edited
-directory is not an atomic repository snapshot; use a stable local checkout.
-
-See `docs/report-format.md` for schema 1.0 and `docs/progress.md` for actual Day 1
-verification, implementation decisions and next steps.
-
-The all-file security review and Rules.md checklist are recorded in the review
-appendix of `docs/progress.md`. Version 0.1.1 adds bounded report expansion, audited
-dependency updates, locked build dependencies and clearer text diagnostics.
+A project license has not yet been specified in this repository.
