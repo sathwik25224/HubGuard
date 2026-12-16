@@ -1,8 +1,8 @@
 import pytest
 from ruamel.yaml import YAML
 
-from privguard.models import InputError
-from privguard.parser import entries, parse_workflow, parse_yaml
+from hubgrard.models import InputError
+from hubgrard.parser import entries, parse_workflow, parse_yaml
 
 
 def test_yaml_12_on_and_locations():

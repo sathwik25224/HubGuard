@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from privguard.discovery import MAX_BYTES, discover
+from hubgrard.discovery import MAX_BYTES, discover
 
 
 def test_only_direct_workflows_in_stable_order(workflow):

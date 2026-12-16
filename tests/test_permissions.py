@@ -1,8 +1,8 @@
 import pytest
 
-from privguard.cli import scan
-from privguard.parser import parse_workflow
-from privguard.permissions import SCOPE_LEVELS, parse_permissions, resolve_permissions
+from hubgrard.cli import scan
+from hubgrard.parser import parse_workflow
+from hubgrard.permissions import SCOPE_LEVELS, parse_permissions, resolve_permissions
 
 
 def block(value):

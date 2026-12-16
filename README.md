@@ -1,8 +1,8 @@
-# HubGuard
+# Hubgrard
 
 **Local, read-only permission reviews for GitHub Actions.**
 
-HubGuard helps repository maintainers identify jobs that declare broad access,
+Hubgrard helps repository maintainers identify jobs that declare broad access,
 review sensitive write capabilities, and trace each declaration to its workflow
 file and source line. It scans a local checkout and produces readable text or
 structured JSON without executing workflows or contacting GitHub.
@@ -11,8 +11,9 @@ structured JSON without executing workflows or contacting GitHub.
 restrictions, actor context and other platform policies can affect actual access.
 Every report keeps runtime access explicitly `unknown`.
 
-The repository is named **HubGuard**. The Python package and command are currently
-named **`privguard`**; the commands below use that installed interface.
+The Python package and command are both named **`hubgrard`**. The external
+[GitHub repository](https://github.com/sathwik25224/HubGuard) keeps its existing
+identifier, `HubGuard`.
 
 | Status | Details |
 | --- | --- |
@@ -23,19 +24,19 @@ named **`privguard`**; the commands below use that installed interface.
 | Reports | Text and deterministic JSON, schema `1.0` |
 | Regression suite | 128 tests passed; none skipped in the latest local verification |
 
-[Why HubGuard](#why-hubguard) · [Quick start](#quick-start) ·
+[Why Hubgrard](#why-hubgrard) · [Quick start](#quick-start) ·
 [Usage](#usage) · [Example](#example-review) · [Rules](#review-rules) ·
 [Permission model](#permission-model) · [Security](#security-and-input-limits) ·
 [Development](#development) · [Roadmap](#roadmap)
 
-## Why HubGuard
+## Why Hubgrard
 
 Permission declarations can be spread across workflow and job blocks. An explicit
 job block replaces the workflow block, and an omitted block may leave access to
 repository defaults. Reading a single `permissions:` line rarely explains every
 job in a workflow.
 
-HubGuard answers four practical questions:
+Hubgrard answers four practical questions:
 
 - Which jobs select a broad `write-all` declaration?
 - Which jobs explicitly request sensitive write capabilities that need review?
@@ -47,26 +48,25 @@ are reported explicitly, so missing results cannot be mistaken for a clean revie
 
 ## Quick start
 
-Requirements: **Python 3.12**, **uv**, and a Linux environment. Install dependencies
-from this trusted project checkout; pass other repositories only to `scan`.
+Requirements: **Python 3.12**, **uv**, and a Linux environment. Run these commands
+from the root of this updated, trusted project checkout; pass other repositories
+only to `scan`.
 
 ```bash
-git clone https://github.com/sathwik25224/HubGuard.git
-cd HubGuard
 uv sync --locked --python 3.12
 source .venv/bin/activate
 
-privguard scan tests/fixtures/broad --format json
+hubgrard scan tests/fixtures/broad --format json
 ```
 
 The example exits `0` and reports two jobs with one PG001 finding. Installation may
 need network access; scanning does not. This installs the package from the source
-checkout using `uv.lock`, not from a public package named `privguard`.
+checkout using `uv.lock`, not from a public package named `hubgrard`.
 
 <details>
 <summary>Project-local setup if uv or Python 3.12 is not installed</summary>
 
-Run these commands from the cloned HubGuard directory with Python/pip available.
+Run these commands from the cloned Hubgrard directory with Python/pip available.
 They keep tooling, downloaded Python and caches inside the project:
 
 ```bash
@@ -89,11 +89,11 @@ Bootstrap commands download software; follow your environment's network policy.
 Scan an existing local repository:
 
 ```bash
-privguard scan /path/to/repository
-privguard scan /path/to/repository --format json
-python -m privguard scan /path/to/repository --format json
-privguard --help
-privguard --version
+hubgrard scan /path/to/repository
+hubgrard scan /path/to/repository --format json
+python -m hubgrard scan /path/to/repository --format json
+hubgrard --help
+hubgrard --version
 ```
 
 Only direct, lowercase `.yml` and `.yaml` files under
@@ -104,7 +104,7 @@ Save a report to a separate, trusted output directory:
 
 ```bash
 mkdir -p outputs
-privguard scan tests/fixtures/broad --format json > outputs/permission-report.json
+hubgrard scan tests/fixtures/broad --format json > outputs/permission-report.json
 ```
 
 Keep saved reports outside the scanned repository. The scanner writes reports to
@@ -127,7 +127,7 @@ The [broad fixture](tests/fixtures/broad/.github/workflows/ci.yml) declares
 with `contents: read`, while `release` inherits it.
 
 ```bash
-privguard scan tests/fixtures/broad --format json
+hubgrard scan tests/fixtures/broad --format json
 ```
 
 | Job | Selected declaration | Source | Result |
@@ -260,14 +260,30 @@ strings again for their own display context.
 
 ## Development
 
+### Updating an existing checkout
+
+After applying the rename, run `uv sync --locked --python 3.12` and reactivate
+`.venv`. Use `hubgrard` for the executable and `python -m hubgrard` for module
+execution; update scripts and Python imports to the new package name. The former
+package and executable names are not retained as aliases. For separately managed
+installations, install the renamed distribution in a new environment.
+
+JSON schema `1.0`, rule IDs, scanner version and report fields are unchanged, so
+existing saved JSON reports need no migration. There are no persisted application
+settings, application-specific environment variables or stored credentials to
+rename. Historical local artifacts and verification records keep their original
+names and contents.
+
+### Tests and builds
+
 Run checks from this trusted checkout with the virtual environment activated:
 
 ```bash
 pytest -q
-privguard scan tests/fixtures/broad --format json
-privguard scan tests/fixtures/restricted --format json
-privguard scan tests/fixtures/inherited --format json
-privguard scan tests/fixtures/invalid --format json
+hubgrard scan tests/fixtures/broad --format json
+hubgrard scan tests/fixtures/restricted --format json
+hubgrard scan tests/fixtures/inherited --format json
+hubgrard scan tests/fixtures/invalid --format json
 ```
 
 The invalid fixture intentionally exits `2`. Fixtures are synthetic and are never
@@ -294,12 +310,12 @@ checks are in [progress notes](docs/progress.md).
 
 | Path | Purpose |
 | --- | --- |
-| `src/privguard/cli.py` | CLI, scan orchestration and report rendering |
-| `src/privguard/discovery.py` | Bounded, read-only workflow discovery |
-| `src/privguard/parser.py` | YAML preflight, syntax tree and source locations |
-| `src/privguard/permissions.py` | Scope validation and declaration precedence |
-| `src/privguard/rules.py` | PG001–PG003 review rules |
-| `src/privguard/models.py` | Structured report types and limitations |
+| `src/hubgrard/cli.py` | CLI, scan orchestration and report rendering |
+| `src/hubgrard/discovery.py` | Bounded, read-only workflow discovery |
+| `src/hubgrard/parser.py` | YAML preflight, syntax tree and source locations |
+| `src/hubgrard/permissions.py` | Scope validation and declaration precedence |
+| `src/hubgrard/rules.py` | PG001–PG003 review rules |
+| `src/hubgrard/models.py` | Structured report types and limitations |
 | `tests/` | Regression tests and four synthetic fixture repositories |
 | `docs/` | Report schema, implementation history and review checklist |
 | `pyproject.toml`, `uv.lock` | Package configuration and locked dependencies |

@@ -73,7 +73,7 @@ def render_text(report: Report) -> str:
     def quote(text: str) -> str:
         return json.dumps(text, ensure_ascii=True)
     count = sum(len(job.findings) for job in report.jobs)
-    lines = [f"PrivGuard: {report.scan_status}; {len(report.jobs)} jobs; {count} findings.",
+    lines = [f"Hubgrard: {report.scan_status}; {len(report.jobs)} jobs; {count} findings.",
              "Declared permissions only. Runtime access: unknown."]
     if report.scan_status == "no_workflows":
         lines.append("No direct .yml or .yaml workflow files found; this is not a clean scan.")
@@ -102,12 +102,12 @@ class _ArgumentParser(argparse.ArgumentParser):
     def error(self, message: str) -> None:
         # argparse's default errors echo hostile paths/arguments verbatim.
         self.print_usage(sys.stderr)
-        self.exit(2, "privguard: invalid command arguments; use --help.\n")
+        self.exit(2, "hubgrard: invalid command arguments; use --help.\n")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = _ArgumentParser(prog="privguard", description="Review local GitHub Actions permission declarations.")
-    parser.add_argument("--version", action="version", version=f"privguard {__version__}")
+    parser = _ArgumentParser(prog="hubgrard", description="Review local GitHub Actions permission declarations.")
+    parser.add_argument("--version", action="version", version=f"hubgrard {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
     command = subparsers.add_parser("scan", help="Scan direct workflow files without executing them.")
     command.add_argument("path", metavar="PATH")

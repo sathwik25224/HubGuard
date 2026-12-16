@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from privguard.cli import main, render_json, render_text, scan
+from hubgrard.cli import main, render_json, render_text, scan
 
 
 @pytest.mark.parametrize("fixture,status,code", [
@@ -37,9 +37,9 @@ def test_empty_directory_text(tmp_path, capsys):
 
 def test_installed_command_and_module(fixture_root):
     root = str(fixture_root / "broad")
-    executable = Path(sys.executable).parent / "privguard"
+    executable = Path(sys.executable).parent / "hubgrard"
     command = subprocess.run([str(executable), "scan", root, "--format", "json"], capture_output=True, text=True, check=True)
-    module = subprocess.run([sys.executable, "-m", "privguard", "scan", root, "--format", "json"], capture_output=True, text=True, check=True)
+    module = subprocess.run([sys.executable, "-m", "hubgrard", "scan", root, "--format", "json"], capture_output=True, text=True, check=True)
     assert command.stdout == module.stdout
     assert command.stderr == module.stderr == ""
     assert json.loads(command.stdout)["summary"] == {"diagnostics": 0, "findings": 1, "jobs": 2}
@@ -71,7 +71,7 @@ def test_partial_scan_retains_good_file(workflow):
 def test_target_is_read_only_and_cannot_execute_or_connect(workflow, monkeypatch):
     root = workflow("on: push\npermissions: {}\njobs:\n  build:\n    env: {TOKEN: ENV_SENTINEL}\n    steps:\n      - run: RUN_SENTINEL\n")
     (root / "sitecustomize.py").write_text("raise RuntimeError('target imported')")
-    (root / "privguard.py").write_text("raise RuntimeError('target imported')")
+    (root / "hubgrard.py").write_text("raise RuntimeError('target imported')")
     files = sorted(path for path in root.rglob("*") if path.is_file())
     before = {str(path): (hashlib.sha256(path.read_bytes()).hexdigest(), path.stat().st_mtime_ns) for path in files}
     def forbidden(*args, **kwargs):
@@ -174,5 +174,5 @@ def test_text_diagnostics_identify_scope_job_and_line(workflow):
 
 
 def test_report_and_cli_share_scanner_version(fixture_root):
-    from privguard import __version__
+    from hubgrard import __version__
     assert scan(str(fixture_root / "broad")).scanner_version == __version__

@@ -1,5 +1,10 @@
 # Day 1 of 4 — permission declaration reviewer
 
+Product names and current command examples in this living document use Hubgrard.
+Historical execution transcripts, approval records and artifact filenames remain
+unchanged in the local evidence archives; older test results below retain their
+original dates and scope. No historical artifact has been relabeled or regenerated.
+
 This section records the original 0.1.0 delivery. Its dependency versions and test
 counts are historical; use the 0.1.1 review appendix below and README for current
 setup instructions. Original verification logs have been preserved. Paths under `work/` and `outputs/`
@@ -14,7 +19,7 @@ performed. Scanned fixtures are synthetic and are never executed.
 
 ## Delivered
 
-- Installable `privguard` command and `python -m privguard`, Python 3.12 metadata,
+- Installable `hubgrard` command and `python -m hubgrard`, Python 3.12 metadata,
   pinned parser/pytest/build backend, `uv.lock`, and ignore rules.
 - Direct-file discovery with deterministic ordering, count/byte caps, symlink and
   nonregular-file refusal, descriptor-relative reads and change detection.
@@ -25,24 +30,13 @@ performed. Scanned fixtures are synthetic and are never executed.
 - README setup, report schema, four synthetic fixture repositories and regression
   coverage across discovery, parser, permissions and CLI.
 
-## Exact setup, regression and demo commands
+## Historical setup, regression and demo evidence
 
 From this project directory, the reproducible project-local setup is:
 
-```bash
-python3 -m pip install --no-cache-dir --target work/tooling 'uv==0.9.18'
-export UV_CACHE_DIR="$PWD/work/uv-cache"
-export UV_PYTHON_INSTALL_DIR="$PWD/work/python"
-export UV_PYTHON_BIN_DIR="$PWD/work/python-bin"
-export PATH="$PWD/work/tooling/bin:$PATH"
-uv python install 3.12
-uv sync --locked --python 3.12
-source .venv/bin/activate
-python --version
-pytest -q
-privguard scan tests/fixtures/broad --format json > outputs/day1-demo.json
-privguard scan tests/fixtures/broad
-```
+The original bootstrap and execution transcript is preserved in the local
+Day 1 evidence. Use the current README for setup and the rebranding
+verification below for current executable commands.
 
 `outputs` is a separate trusted output directory, never a scanned target. The
 initial bootstrap created a user-bin Python symlink; it was removed after checking
@@ -68,14 +62,9 @@ target and an empty existing target both exit 2 with distinct statuses.
 Packaging verification builds an sdist and wheel and installs the wheel with
 hash-locked runtime dependencies into a separate environment:
 
-```bash
-uv build --offline --out-dir work/dist
-uv venv --offline --python .venv/bin/python work/package-venv
-uv export --locked --no-dev --no-emit-project --format requirements-txt --output-file work/runtime-requirements.txt
-uv pip install --python work/package-venv/bin/python --require-hashes -r work/runtime-requirements.txt
-uv pip install --offline --no-deps --reinstall --python work/package-venv/bin/python work/dist/privguard-0.1.0-py3-none-any.whl
-work/package-venv/bin/privguard scan tests/fixtures/broad --format json
-```
+Original package filenames and install transcripts remain unchanged in the
+local Day 1 evidence. Current build and clean-install commands are recorded
+in the rebranding verification below.
 
 The first fully offline fresh install needed a missing cached dependency artifact;
 the hash-locked dependency install populated it before the wheel check. This setup
@@ -191,8 +180,8 @@ uv sync --locked --offline --group build --python .venv/bin/python
 .venv/bin/pytest -q --basetemp=work/review/pytest-temp --junitxml=outputs/review/pytest.xml
 work/review-tools/bin/ruff check --isolated --select E4,E7,E9,F,I,UP,B src tests
 work/review-tools/bin/bandit -r src -f json -o outputs/review/bandit.json
-.venv/bin/privguard scan tests/fixtures/broad --format json > outputs/review/demo.json
-.venv/bin/privguard scan tests/fixtures/broad
+.venv/bin/hubgrard scan tests/fixtures/broad --format json > outputs/review/demo.json
+.venv/bin/hubgrard scan tests/fixtures/broad
 uv build --offline --no-build-isolation --out-dir work/review/dist
 ```
 
@@ -330,15 +319,15 @@ coverage and a separately versioned ASVS applicability assessment if required.
 Then continue the comparison/baseline and explicit policy milestones described
 above. Preserve incomplete states and the runtime-access boundary in future work.
 
-## HubGuard repository documentation — 2026-12-16 local date
+## Hubgrard repository documentation — 2026-12-16 local date
 
 The repository owner authorized synchronization with `sathwik25224/HubGuard`.
 Inspection of `main` found all 24 project files already present at the same source
 commit as the local checkout. The remaining differences were README and progress
 documentation; existing implementation, tests, fixtures and lockfile were retained.
 
-The README now introduces HubGuard, explains the maintainer problem and the current
-`privguard` package/command naming, and includes installation, CLI examples, rule
+The README now introduces Hubgrard, explains the maintainer problem and the current
+`hubgrard` package/command naming, and includes installation, CLI examples, rule
 semantics, permission precedence, safety limits, development guidance and roadmap.
 Its 12 internal links were checked and the JSON excerpt was compared with an actual
 broad-fixture run. The report-format document remains the detailed schema reference.
@@ -353,3 +342,66 @@ Earlier review statements about no publication and the available Git history are
 historical snapshots. This documentation update is separately authorized by the
 owner. Local environments, caches, build artifacts, audit logs and checkpoints are
 not part of the repository update; no deployment or account-setting change is made.
+
+## Hubgrard package and CLI rename — 2026-12-16 local date
+
+Renamed the Python source package to `src/hubgrard/`, the distribution to
+`hubgrard`, and the executable/module entry points to `hubgrard` and
+`python -m hubgrard`. Updated imports, test expectations, CLI text, README,
+report-format documentation and this living progress document. Product branding
+uses the exact spelling Hubgrard. The external repository identifier remains
+`sathwik25224/HubGuard`; no publication or Git history change is part of this work.
+
+All eight application modules are byte-for-byte equivalent to the previous source
+after substituting only the reviewed brand strings. No validation, permission
+semantics, limits, network isolation or filesystem protections were changed.
+`uv.lock` was regenerated offline: its ten third-party package records, versions,
+URLs, hashes and dependency metadata are unchanged. The four workflow fixtures
+are unchanged. No dashboard, image assets, application HTML reports, Docker files,
+root Actions automation or deployment configuration exists in this milestone.
+
+The existing checkout environment was synchronized to the renamed distribution.
+The former executable was removed by package synchronization; no legacy executable
+or import alias is provided. Callers must update their command names and Python
+imports. JSON schema 1.0, scanner version 0.1.1, PG001–PG003 identifiers and all JSON
+fields remain unchanged. There are no persisted application settings, stored
+credentials or project-specific environment variables requiring migration; the
+`UV_*` variables belong to the dependency tool and retain their names.
+
+The renamed checkout passed all **128 tests, 0 failed, 0 skipped**. Ruff reported
+no findings and Bandit reported no findings or scan errors. Twelve CLI baseline
+cases covering four fixtures in both formats, help, version and invalid arguments
+retain their exit codes and output after accounting only for the new branding.
+In particular, JSON output remains byte-identical to the pre-rename baseline.
+
+Current setup, regression and build commands from the project root:
+
+```bash
+uv sync --locked --python 3.12
+source .venv/bin/activate
+hubgrard --help
+hubgrard scan --help
+hubgrard scan tests/fixtures/broad --format json
+python -m hubgrard scan tests/fixtures/restricted --format json
+pytest -q
+uv sync --locked --group build --python 3.12
+uv build --no-build-isolation --out-dir work/rebrand/dist
+```
+
+Existing dependency caches allow adding `--offline` to uv commands. Only `scan`
+is implemented; `advise`, `compare` and `snapshot` are not introduced by this rename.
+Clean-install verification and the final file/reference inventory are recorded in
+`outputs/rebrand/`. A complete pre-change source checkpoint is preserved at
+`work/rebrand/before.zip`. Historical distributions, logs, checksums, approval
+records and earlier verification helpers retain their original names and content.
+Those archives are not active source and must not be rewritten as current evidence.
+
+## Hubgrard publication follow-up — 2026-12-16 local date
+
+The owner authorized publishing the completed rename to the existing
+`sathwik25224/HubGuard` repository on `main`. The repository identifier remains
+unchanged. This update includes the renamed package, command, tests, packaging
+metadata and documentation; local environments, archives and audit evidence stay
+outside Git. The earlier local-only statements describe the completed rename
+stage before this separate publication request. Publication uses an additive
+commit and preserves existing history.

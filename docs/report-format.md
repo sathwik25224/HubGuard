@@ -1,6 +1,9 @@
 # Report format 1.0
 
-`privguard scan PATH --format json` writes one JSON object and a trailing newline to
+Hubgrard keeps the existing JSON schema, scanner version and PG001–PG003 rule IDs.
+The package rename does not change saved reports or require data migration.
+
+`hubgrard scan PATH --format json` writes one JSON object and a trailing newline to
 stdout. Keys are sorted, indentation is two spaces, and all non-ASCII/control
 characters are escaped. Reports have no timestamp, target root, absolute path,
 workflow name, command text, environment value or source excerpt. The same bytes
@@ -104,7 +107,7 @@ in comparisons; an incomplete scan must never be interpreted as removing finding
 The complete report is generated with:
 
 ```bash
-privguard scan tests/fixtures/broad --format json > outputs/day1-demo.json
+hubgrard scan tests/fixtures/broad --format json > outputs/day1-demo.json
 ```
 
 Selected actual finding fields (not a standalone full report):
