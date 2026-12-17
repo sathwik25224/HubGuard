@@ -21,3 +21,12 @@ def workflow(tmp_path):
         return tmp_path
 
     return write
+
+
+@pytest.fixture(autouse=True)
+def isolated_ai_configuration(monkeypatch):
+    # A developer's optional model settings must not create network-dependent tests.
+    import os
+    for key in tuple(os.environ):
+        if key.startswith('HUBGRARD_AI_'):
+            monkeypatch.delenv(key)

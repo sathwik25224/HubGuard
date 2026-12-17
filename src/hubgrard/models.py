@@ -129,3 +129,52 @@ class Report:
             "diagnostics": len(self.diagnostics),
         }
         return result
+
+
+@dataclass(frozen=True)
+class Evidence:
+    kind: str
+    operation: str
+    source_location: Location
+    action: str | None = None
+    version: str | None = None
+    supported: bool = False
+    candidate_permissions: dict[str, str] = field(default_factory=dict)
+    conditions_satisfied: bool = False
+    issues: tuple[str, ...] = ()
+    token_reference: bool = False
+    conditional_permissions: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class JobContext:
+    evidence: list[Evidence]
+    operations: list[str]
+    confidence: str
+    unresolved: list[str]
+    checkout_only: bool
+    conditional: bool
+    deployment_environment: bool
+    reusable_workflow: bool
+    token_reference: bool
+    custom_shell: bool
+    reusable_reference: str | None = None
+
+
+@dataclass(frozen=True)
+class PermissionAdvice:
+    scope: str
+    declared_level: str | None
+    candidate_level: str | None
+    status: str
+
+
+@dataclass
+class Recommendation:
+    status: str
+    candidate_permissions: dict[str, str]
+    permission_analysis: list[PermissionAdvice]
+    reason: str
+    assumptions: tuple[str, ...]
+    manual_review_required: bool
+    patch_eligible: bool

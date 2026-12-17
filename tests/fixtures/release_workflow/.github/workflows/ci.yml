@@ -1,0 +1,10 @@
+on: workflow_dispatch
+permissions: {contents: write, packages: write, id-token: write}
+jobs:
+  release:
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release create example
+      - run: twine upload dist/*

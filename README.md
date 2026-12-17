@@ -5,7 +5,9 @@
 Hubgrard helps repository maintainers identify jobs that declare broad access,
 review sensitive write capabilities, and trace each declaration to its workflow
 file and source line. It scans a local checkout and produces readable text or
-structured JSON without executing workflows or contacting GitHub.
+structured JSON without executing workflows or contacting GitHub. Day 2 adds
+static operation evidence, deterministic least-privilege advice, review-only patch
+previews and optional local Ollama explanations.
 
 **Declared permissions are not runtime grants.** Repository settings, fork
 restrictions, actor context and other platform policies can affect actual access.
@@ -17,12 +19,12 @@ identifier, `HubGuard`.
 
 | Status | Details |
 | --- | --- |
-| Current version | `0.1.1` — initial permission-review milestone |
+| Current version | `0.2.0` — Day 2 analysis and remediation advice |
 | Runtime | Python `3.12` |
 | Verified platform | Linux |
 | Scan behavior | Offline, read-only; no GitHub token required |
-| Reports | Text and deterministic JSON, schema `1.0` |
-| Regression suite | 128 tests passed; none skipped in the latest local verification |
+| Reports | Scan schema `1.0`; advice schema `2.0`; deterministic offline output |
+| Regression suite | 252 tests passed; none skipped in the Day 2 verification |
 
 [Why Hubgrard](#why-hubgrard) · [Quick start](#quick-start) ·
 [Usage](#usage) · [Example](#example-review) · [Rules](#review-rules) ·
@@ -140,7 +142,7 @@ Excerpt from the actual JSON report:
 ```json
 {
   "schema_version": "1.0",
-  "scanner_version": "0.1.1",
+  "scanner_version": "0.2.0",
   "scan_status": "complete",
   "runtime_access": "unknown",
   "summary": {
@@ -268,10 +270,10 @@ execution; update scripts and Python imports to the new package name. The former
 package and executable names are not retained as aliases. For separately managed
 installations, install the renamed distribution in a new environment.
 
-JSON schema `1.0`, rule IDs, scanner version and report fields are unchanged, so
-existing saved JSON reports need no migration. There are no persisted application
-settings, application-specific environment variables or stored credentials to
-rename. Historical local artifacts and verification records keep their original
+Scan JSON schema `1.0`, rule IDs and fields are unchanged; scanner version is
+now `0.2.0`. Advice has a separate `2.0` schema. Compare reports only under compatible
+scanner/catalog versions. Optional local AI configuration uses the `HUBGRARD_AI_*`
+environment variables; no persisted settings or credentials are migrated. Historical local artifacts and verification records keep their original
 names and contents.
 
 ### Tests and builds
@@ -325,12 +327,109 @@ regressions for behavior changes, and update the report documentation if semanti
 change. Generated environments, caches, build artifacts and local review evidence
 under `work/` and `outputs/` are excluded from Git.
 
+## Day 2 advice
+
+```bash
+hubgrard advise . --no-ai
+hubgrard advise tests/fixtures/checkout_only --format json --no-ai
+hubgrard advise tests/fixtures/checkout_only --patch-preview --no-ai
+hubgrard advise tests/fixtures/checkout_only --explain local --patch-preview
+hubgrard advise --help
+hubgrard ai status
+```
+
+The default analysis is offline. `--no-ai` explicitly overrides AI environment
+configuration. Optional explanation failure falls back to deterministic text and
+does not invalidate a successful analysis. `ai status` returns 2 when the provider
+or configured model is unavailable; it never installs or downloads anything.
+
+The engine extracts per-job action/version references, step types, shell presence,
+reusable references, conditions, deployment-environment presence and token-reference
+booleans. It infers multiple operation categories and compares documented candidate
+permissions against selected declarations. Unknown scripts/actions/inputs remain
+manual review; absence of observed use never proves that a scope is unnecessary.
+Severity and remediation confidence are independent.
+
+A high-confidence default checkout-only job may receive a narrower job-level
+`contents: read` preview. Every proposal is reparsed and checked for unchanged
+unrelated configuration, sibling permissions and no scope increases. Previews use
+zero context and placeholder filenames to avoid exposing surrounding source. They
+are review aids, never applied automatically.
+
+Example from the checkout-only fixture:
+
+```text
+HUBGRARD — GitHub Actions Permission Intelligence
+Analysis: complete; runtime access: unknown.
+Findings: 1; manual reviews: 0; patch previews: 1
+```
+
+All proposed edits still need human validation, even when the manual-review flag is
+false. Shell operations, reusable workflows and custom authentication lower
+confidence and receive written recommendations only.
+
+### Supported action catalog
+
+Catalog `1.0` supports exact references `actions/checkout@v4`,
+`actions/setup-python@v5`, `actions/setup-node@v4`, `actions/upload-artifact@v4` and
+`actions/download-artifact@v4` under narrow, documented input conditions. Other
+versions and actions remain unsupported until verified; tags are not integrity
+pins. Artifact service operations do not automatically imply a GITHUB_TOKEN scope.
+See [catalog sources and conditions](docs/remediation.md#catalog-10).
+
+### Optional Ollama setup
+
+Install Ollama separately using its [official distribution](https://ollama.com/download)
+and provision a trusted local `qwen2.5:3b` model yourself. Hubgrard does neither.
+For a separately managed local service, disable cloud functionality and bind it
+to loopback using the [official local configuration](https://docs.ollama.com/faq):
+
+```bash
+OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve
+```
+
+In a separate trusted shell:
+
+```bash
+export HUBGRARD_AI_ENABLED=true
+export HUBGRARD_AI_PROVIDER=ollama
+export HUBGRARD_AI_MODEL=qwen2.5:3b
+export HUBGRARD_AI_TIMEOUT=30
+export HUBGRARD_AI_MAX_RESPONSE_BYTES=16384
+hubgrard ai status
+hubgrard advise tests/fixtures/checkout_only --explain local
+```
+
+`.env.example` is documentation, not an automatically loaded file. Only a fixed
+loopback endpoint is used. Never place a cloud-forwarding service on this port.
+Model requests contain predefined evidence only, not workflow source or names.
+The model selects explanation IDs; Hubgrard rejects free-form commands/instructions
+and renders trusted sentences labeled advisory. It cannot change findings,
+confidence, recommendations or patches. All core features work without Ollama.
+Live generation has not been verified in this development environment.
+
+### Troubleshooting
+
+- No workflows: provide a repository with direct `.github/workflows/*.yml` or
+  `*.yaml` files. A missing target is an input error.
+- Incomplete analysis: inspect diagnostics for YAML, discovery or resource limits;
+  do not treat omitted results as clean.
+- No patch: unknown operations/defaults, custom inputs, conditions, nonstandard
+  layouts or comments within the replacement block can make a preview unsafe.
+- AI fallback: check local service/model availability and environment values.
+  Failed/oversized/invalid responses are discarded without exposing their contents.
+- Unrecognized version: the action catalog is intentionally narrow; manual review
+  is preferable to guessing permission requirements.
+
+Read [AI architecture](docs/ai-architecture.md), [remediation methodology](docs/remediation.md),
+[security boundaries](docs/security.md) and [advice JSON format](docs/report-format.md#day-2-advice-schema-20).
+
 ## Roadmap
 
-1. Compare reports and baselines while preserving incomplete and unsupported states.
-2. Add explicit policy configuration and separately tested exit-code `1` behavior.
-3. Expand local reusable-workflow context, scope-catalog maintenance and platform
-   coverage without executing workflows or adding network dependence to scans.
+Day 3 can consume versioned advice records keyed by `(workflow, job_id)`, retaining
+incomplete states, deterministic findings, candidate permissions and explicit
+uncertainty. Comparison/history, policy gating, dashboards, GitHub authentication,
+approval records and automatic pull requests are not implemented in Day 2.
 
 ## License
 

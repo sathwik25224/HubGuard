@@ -1,0 +1,1 @@
+"""Hubgrard data components."""

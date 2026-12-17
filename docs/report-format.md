@@ -1,7 +1,8 @@
 # Report format 1.0
 
-Hubgrard keeps the existing JSON schema, scanner version and PG001–PG003 rule IDs.
-The package rename does not change saved reports or require data migration.
+Scan reports retain the Day 1 JSON schema and PG001–PG003 rule IDs. Day 2 updates
+the scanner version to 0.2.0 and adds a separate advice schema; the package rename
+did not change saved report fields or require data migration.
 
 `hubgrard scan PATH --format json` writes one JSON object and a trailing newline to
 stdout. Keys are sorted, indentation is two spaces, and all non-ASCII/control
@@ -14,7 +15,7 @@ and filenames produce the same report with the same scanner/catalog version.
 | Field | Meaning |
 | --- | --- |
 | `schema_version` | `"1.0"`; consumers should reject unknown major versions |
-| `scanner_version` | `"0.1.1"`; catalog/rule changes may change comparisons |
+| `scanner_version` | `"0.2.0"`; catalog/rule changes may change comparisons |
 | `scan_status` | `complete`, `incomplete`, or `no_workflows` |
 | `runtime_access` | Always `unknown` in Day 1 |
 | `files_discovered` | Number of matching direct entries, including refused entries |
@@ -131,3 +132,45 @@ line 8 and omitted scopes `none` sourced from line 7. Top-level summary is
 
 JSON escaping is an output transport protection, not a trust upgrade. Consumers
 must escape decoded strings again for their presentation context.
+
+
+## Day 2 advice schema 2.0
+
+`hubgrard advise PATH --format json --no-ai` produces a separate envelope with
+`report_type: "advice"`, `schema_version: "2.0"`, `scanner_version: "0.2.0"`,
+`catalog_version: "1.0"`, `analysis_status`, `runtime_access`, `jobs`, `workflows`,
+`diagnostics`, `limitations`, `summary` and AI configuration/availability flags.
+`analysis_status` is `complete`, `incomplete` or `no_workflows`; exit semantics match
+scan. Unknown operations yield explicit manual-review records, not a claim that
+workflow behavior is fully understood. Resource limits make analysis incomplete.
+
+Each job contains `workflow` (relative path), `job_id`, `triggers`, source location,
+`declared_permissions` (source, job block and normalized rows),
+`candidate_permissions`, evidence, context, unchanged Day 1 findings,
+`recommendation_confidence`, severity, recommendation, impact analysis,
+`manual_review_required`, patch availability/status, optional preview, AI fields,
+explanations and limitations. The selected workflow block remains available in the
+`workflows` array. Evidence has action/version metadata, step kind, inferred
+operation, line/column, condition status, issues, candidate scopes and conditional
+requirements on separately supplied credentials; values of
+commands, environments, comments and expression text are excluded.
+
+Candidate maps are evidence-supported partial candidates, **not complete proposed
+permission blocks unless confidence and recommendation conditions support that
+interpretation**. Unknown candidate levels are JSON null in permission-analysis
+rows. For bounded high-confidence jobs, omitted candidates are `none`; this is still
+a review proposal, not proof that unobserved permissions are unnecessary.
+
+`recommendation.status` uses `REQUIRED_BY_RULE`, `POTENTIALLY_EXCESSIVE`,
+`INSUFFICIENT_EVIDENCE`, `MANUAL_REVIEW` or `NO_CHANGE_RECOMMENDED`.
+`recommendation.patch_eligible` expresses the semantic eligibility gate;
+`patch_available` is true only after requested generation and validation succeed.
+Missing previews have an explicit status. All changes require human review even
+when `manual_review_required` is false (that flag identifies unresolved evidence).
+
+`explanation_source` is `deterministic` or `local_ai_advisory`. Deterministic
+explanations are always retained separately. AI selection can vary, so comparisons
+must exclude advisory fields from security decisions. Offline JSON has stable
+sorted keys and no timestamps. Diagnostics and incomplete statuses must be retained
+by comparison consumers. There are no stored approvals or automatic migration of
+prior reports; schema 1.0 scans remain separate from schema 2.0 advice.

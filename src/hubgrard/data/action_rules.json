@@ -1,0 +1,140 @@
+{
+  "catalog_version": "1.0",
+  "verified_date": "2026-12-17",
+  "rules": [
+    {
+      "action": "actions/checkout",
+      "supported_versions": [
+        "v4"
+      ],
+      "operation": "repository_checkout",
+      "candidate_permissions": {
+        "contents": "read"
+      },
+      "conditional_permissions": [],
+      "relevant_inputs": [],
+      "confidence": "high",
+      "requires_manual_review": false,
+      "conditions": [
+        "Only listed literal inputs; no custom authentication or expressions.",
+        "Current repository and current run where applicable."
+      ],
+      "limitations": [
+        "Version tags are mutable; this rule is a documentation snapshot, not action integrity verification.",
+        "Candidate permissions are documented recommendations, not proof of minimal runtime needs."
+      ],
+      "documentation": "https://github.com/actions/checkout/blob/v4/README.md",
+      "rule_version": "1.0"
+    },
+    {
+      "action": "actions/setup-python",
+      "supported_versions": [
+        "v5"
+      ],
+      "operation": "building",
+      "candidate_permissions": {
+        "contents": "read"
+      },
+      "conditional_permissions": [],
+      "relevant_inputs": [
+        "python-version"
+      ],
+      "confidence": "high",
+      "requires_manual_review": false,
+      "conditions": [
+        "Only listed literal inputs; no custom authentication or expressions.",
+        "Current repository and current run where applicable."
+      ],
+      "limitations": [
+        "Version tags are mutable; this rule is a documentation snapshot, not action integrity verification.",
+        "Candidate permissions are documented recommendations, not proof of minimal runtime needs."
+      ],
+      "documentation": "https://github.com/actions/setup-python/blob/v5/README.md",
+      "rule_version": "1.0"
+    },
+    {
+      "action": "actions/setup-node",
+      "supported_versions": [
+        "v4"
+      ],
+      "operation": "building",
+      "candidate_permissions": {
+        "contents": "read"
+      },
+      "conditional_permissions": [],
+      "relevant_inputs": [
+        "node-version"
+      ],
+      "confidence": "high",
+      "requires_manual_review": false,
+      "conditions": [
+        "Only listed literal inputs; no custom authentication or expressions.",
+        "Current repository and current run where applicable."
+      ],
+      "limitations": [
+        "Version tags are mutable; this rule is a documentation snapshot, not action integrity verification.",
+        "Candidate permissions are documented recommendations, not proof of minimal runtime needs."
+      ],
+      "documentation": "https://github.com/actions/setup-node/blob/v4/README.md",
+      "rule_version": "1.0"
+    },
+    {
+      "action": "actions/upload-artifact",
+      "supported_versions": [
+        "v4"
+      ],
+      "operation": "building",
+      "candidate_permissions": {},
+      "conditional_permissions": [],
+      "relevant_inputs": [
+        "name",
+        "path"
+      ],
+      "confidence": "high",
+      "requires_manual_review": false,
+      "conditions": [
+        "Only listed literal inputs; no custom authentication or expressions.",
+        "Current repository and current run where applicable."
+      ],
+      "limitations": [
+        "Version tags are mutable; this rule is a documentation snapshot, not action integrity verification.",
+        "Candidate permissions are documented recommendations, not proof of minimal runtime needs."
+      ],
+      "documentation": "https://github.com/actions/upload-artifact/blob/v4/README.md",
+      "rule_version": "1.0"
+    },
+    {
+      "action": "actions/download-artifact",
+      "supported_versions": [
+        "v4"
+      ],
+      "operation": "building",
+      "candidate_permissions": {},
+      "conditional_permissions": [
+        {
+          "when": "cross_run_or_repository",
+          "permissions": {
+            "actions": "read"
+          },
+          "credential": "supplied_token"
+        }
+      ],
+      "relevant_inputs": [
+        "name",
+        "path"
+      ],
+      "confidence": "high",
+      "requires_manual_review": false,
+      "conditions": [
+        "Only listed literal inputs; no custom authentication or expressions.",
+        "Current repository and current run where applicable."
+      ],
+      "limitations": [
+        "Version tags are mutable; this rule is a documentation snapshot, not action integrity verification.",
+        "Candidate permissions are documented recommendations, not proof of minimal runtime needs."
+      ],
+      "documentation": "https://github.com/actions/download-artifact/blob/v4/README.md",
+      "rule_version": "1.0"
+    }
+  ]
+}

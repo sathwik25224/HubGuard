@@ -1,0 +1,9 @@
+name: Checkout review
+on: [push, pull_request]
+permissions: write-all
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    # Preserve this comment during preview generation.
+    steps:
+      - uses: actions/checkout@v4

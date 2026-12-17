@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "descriptions": {
+    "contents": "Repository content access; write can change repository content and releases.",
+    "packages": "Package access; write can publish packages.",
+    "id-token": "Write permits requesting an OIDC token; cloud access depends on external trust policies.",
+    "*": "Broad declarations request access across configurable scopes. Runtime grants remain unknown."
+  }
+}

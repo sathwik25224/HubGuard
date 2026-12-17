@@ -1,0 +1,14 @@
+on: push
+permissions: write-all
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+  restricted:
+    permissions: {contents: read}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+  inherited:
+    uses: example/reusable/.github/workflows/build.yml@v1

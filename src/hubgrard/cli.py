@@ -1,4 +1,4 @@
-"""Small CLI and local scan orchestration; no target imports or network clients."""
+"""CLI orchestration; offline scans and explicitly optional local explanations."""
 
 import argparse
 import json
@@ -6,7 +6,7 @@ import sys
 from collections.abc import Sequence
 
 from . import __version__
-from .discovery import discover
+from .discovery import Discovery, discover
 from .models import Diagnostic, InputError, JobReport, Report, WorkflowReport
 from .parser import parse_workflow
 from .permissions import parse_permissions, resolve_permissions
@@ -17,7 +17,11 @@ MAX_REPORT_PERMISSION_ROWS = 20_000
 
 
 def scan(path: str) -> Report:
-    discovery = discover(path)
+    return scan_discovery(discover(path))
+
+
+def scan_discovery(discovery: Discovery) -> Report:
+    """Analyze an already bounded snapshot; advice reuses exactly these bytes."""
     report = Report(files_discovered=discovery.discovered, files_attempted=discovery.attempted,
                     files_skipped=discovery.skipped, diagnostics=list(discovery.diagnostics))
     permission_rows = 0
@@ -112,7 +116,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     command = subparsers.add_parser("scan", help="Scan direct workflow files without executing them.")
     command.add_argument("path", metavar="PATH")
     command.add_argument("--format", choices=("text", "json"), default="text")
+    advice = subparsers.add_parser("advise", help="Analyze evidence and preview permission recommendations.")
+    advice.add_argument("path", metavar="PATH")
+    advice.add_argument("--format", choices=("text", "json"), default="text")
+    mode = advice.add_mutually_exclusive_group()
+    mode.add_argument("--explain", choices=("local",))
+    mode.add_argument("--no-ai", action="store_true", help="Disable AI, overriding environment configuration.")
+    advice.add_argument("--patch-preview", action="store_true", help="Show review-only permission diffs; never write workflows.")
+    ai = subparsers.add_parser("ai", help="Inspect the optional local explanation provider.")
+    ai.add_subparsers(dest="ai_command", required=True).add_parser("status", help="Check local model availability without downloading it.")
     args = parser.parse_args(argv)
+    if args.command == "ai":
+        from .ai.ollama_client import AIConfig, AIUnavailable, OllamaClient
+        try:
+            available = OllamaClient(AIConfig.from_environment(requested=True)).available()
+            print("Hubgrard local AI: " + ("model available (generation not tested)." if available else "model unavailable; offline fallback available."))
+            return 0 if available else 2
+        except AIUnavailable:
+            print("Hubgrard local AI unavailable or configuration invalid; offline fallback available.")
+            return 2
+    if args.command == "advise":
+        from .reporting.advice_report import advise
+        from .reporting.explanation_formatter import (
+            render_advice_json,
+            render_advice_text,
+        )
+        result = advise(args.path, explain=args.explain == "local", no_ai=args.no_ai, patch_preview=args.patch_preview)
+        print(render_advice_json(result) if args.format == "json" else render_advice_text(result), end="")
+        return 0 if result["analysis_status"] == "complete" else 2
     report = scan(args.path)
     print(render_json(report) if args.format == "json" else render_text(report), end="")
     return 0 if report.scan_status == "complete" else 2

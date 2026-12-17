@@ -405,3 +405,139 @@ metadata and documentation; local environments, archives and audit evidence stay
 outside Git. The earlier local-only statements describe the completed rename
 stage before this separate publication request. Publication uses an additive
 commit and preserves existing history.
+
+## Day 2 analysis and remediation — 2026-12-17 local date
+
+Implemented locally on top of the published Hubgrard checkout. The initial working
+tree was clean. Inspected all 24 maintained Day 1 files, existing documentation,
+project structure and prior security review; the baseline suite passed **128 tests,
+0 failed, 0 skipped**. No blocking Day 1 prerequisite defect was found. A trusted
+24-file checkpoint is retained in `work/day2/before.zip`. Existing Day 1 fixtures,
+parser, discovery, permission semantics and rule findings were preserved. No
+commit, push, repository rename, model download or account change was performed.
+
+### Delivered
+
+- Per-job static operation inference, action/version references, source evidence,
+  conditional/deployment/reusable metadata and token-reference booleans.
+- Versioned offline action catalog with five narrowly supported official action
+  references, verified documentation links, conditional requirements and limitations.
+- Deterministic candidate permissions, recommendation statuses, qualitative
+  confidence, impact/validation/rollback guidance and manual-review handling.
+- Checkout-only job-level patch previews with safe reparse, semantic equality of
+  unrelated configuration, unchanged sibling permissions and monotonic reductions.
+- Optional Ollama explanations with enum-only evidence, fixed loopback transport,
+  bounded requests/deadlines, no redirects/proxies, strict response schema and
+  deterministic fallback. Models select trusted explanation IDs; arbitrary prose
+  and instructions cannot enter reports.
+- `advise`, `--format json`, `--explain local`, `--no-ai`, `--patch-preview`,
+  `ai status` and help. Scan JSON remains schema 1.0; advice uses schema 2.0.
+- Three architecture/security/remediation documents, expanded README, JSON schema
+  reference, six synthetic fixture repositories and comprehensive offline tests.
+
+Version is now **0.2.0**. No new runtime, test or build dependency was added.
+Offline lock regeneration changed only the project version: all ten third-party
+package records, versions, URLs and hashes remained identical. Python 3.12.12/Linux
+was used. Existing dependency vulnerability-audit results remain historical; a new
+online vulnerability audit was not run for this unchanged dependency set.
+
+### Verification and actual results
+
+Final regression: **252 passed, 0 failed, 0 errors, 0 skipped**. Ruff: zero findings.
+Bandit: zero findings/errors. A no-network detect-secrets scan of all 65 maintained
+files found zero candidates; pattern scanning does not prove that all secrets are
+absent. Test coverage percentage was not measured.
+
+The initial module suite passed 38 tests; subsequent complete suites passed 166,
+221, 249 and 250 tests as features were added. Final cases also verify bracket-style
+token-reference detection and explicit cross-run artifact conditions without
+assigning a supplied token’s authority to GITHUB_TOKEN. Initial lint review found import ordering
+and an aliased timeout exception; these were corrected. No failing pytest case was
+hidden or counted as passed. Review identified a late advice-limit case that could
+retain earlier previews; it was fixed and covered by a regression test before the
+252-test final run. Incomplete advice now withholds every preview.
+
+Built a wheel and source distribution and installed the wheel in a fresh runtime
+virtual environment using offline, hash-verified dependencies. Confirmed imports
+outside the source checkout, packaged catalogs, five help entry points, all four
+Day 1 JSON fixture reports against the previous installed version (only
+`scanner_version` differs), and all six Day 2 fixture reports against the checkout.
+The build tool warned about its cache being inside the source directory; inspection
+confirmed that work directories, environments and output artifacts are excluded
+from both release archives.
+
+The real `hubgrard ai status` check returned **2**, reporting the local provider or
+model unavailable. The combined explanation/preview command completed successfully
+using deterministic fallback. **Live model generation remains unverified**; HTTP
+and model behavior in automated tests are mocked, not represented as live results.
+
+Actual checkout-only demo summary:
+
+```text
+HUBGRARD — GitHub Actions Permission Intelligence
+Analysis: complete; runtime access: unknown.
+Findings: 1; manual reviews: 0; patch previews: 1
+```
+
+### Reproduction
+
+From the trusted project root:
+
+```bash
+uv sync --locked --group build --python 3.12
+source .venv/bin/activate
+pytest -q
+hubgrard scan tests/fixtures/broad --format json
+hubgrard advise tests/fixtures/checkout_only --no-ai --patch-preview
+hubgrard advise tests/fixtures/mixed_permissions --no-ai --format json
+hubgrard advise tests/fixtures/checkout_only --explain local --patch-preview
+hubgrard ai status
+uv build --no-build-isolation --out-dir work/day2/dist
+```
+
+The exact final regression invocation was:
+
+```bash
+.venv/bin/pytest -q --basetemp=work/day2/pytest-release --junitxml=outputs/day2/pytest.xml
+```
+
+The existing project-local audit tool environment was used without installing new
+packages:
+
+```bash
+work/review-tools/bin/ruff check --select E4,E7,E9,F,I,UP,B src tests
+work/review-tools/bin/bandit -q -r src
+```
+
+Evidence includes `outputs/day2/tests.txt`, JUnit XML, lint/SAST/secret-scan JSON,
+actual scan/advice demos, release verification, command results and file inventory.
+Historical evidence in earlier output directories remains unchanged.
+
+### Limits and Day 3 handoff
+
+No unintended old branding remains in maintained source/documentation. No scanned
+file was modified. Unknown action versions, scripts, custom authentication,
+reusable-workflow internals, expressions, repository defaults, runtime access,
+non-Linux behavior and cloud trust are unresolved by design. Tag-based catalog
+references are documentation snapshots, not immutable action attestations.
+Flow/ambiguous patch layouts and comments in replacement blocks receive written
+advice only. Advice bounds are 100 steps/job and 5,000 evidence items; patch previews
+are capped at 20 and AI requests at four jobs plus availability. Every real change
+still requires human review and isolated validation.
+
+Day 3 can integrate the deterministic schema 2.0 records by `(workflow, job_id)`
+and compare explicit candidate/uncertainty fields under matching catalog versions.
+No comparison engine, history store, policy gate, dashboard, GitHub authentication,
+approval records, cloud deployment or automatic patch application was introduced.
+The remaining Day 2 validation item is live generation with an operator-provisioned
+local-only Ollama model. Review the deliberately constrained AI explanation format
+before adding free-form language in a later milestone.
+
+## Day 2 publication follow-up — 2026-12-17 local date
+
+The owner separately authorized updating the existing `sathwik25224/HubGuard`
+repository with the completed Day 2 implementation. This publication targets
+`main` and includes version 0.2.0, source, synthetic fixtures, tests and documentation.
+Earlier no-publication statements describe the implementation stage. Local virtual
+environments, build artifacts and audit evidence remain excluded. Live Ollama
+generation remains unverified; no service deployment or account changes are included.

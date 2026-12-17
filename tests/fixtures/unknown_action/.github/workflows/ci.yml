@@ -1,0 +1,7 @@
+on: push
+permissions: read-all
+jobs:
+  custom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: unknown-owner/custom-action@v1
