@@ -2,9 +2,12 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
 *.egg-info/
 build/
 dist/
 work/
 outputs/
 /.env
+
+/reports/

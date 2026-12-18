@@ -1,0 +1,1 @@
+"""Hubgrard dashboard components."""

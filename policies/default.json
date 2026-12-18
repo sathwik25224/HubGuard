@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "name": "Hubgrard Default Security Policy",
+  "mode": "new_changes",
+  "rules": [
+    {
+      "id": "HG-POL-001",
+      "name": "Block new broad access",
+      "type": "deny_write_all",
+      "enabled": true,
+      "severity": "critical",
+      "action": "block"
+    },
+    {
+      "id": "HG-POL-002",
+      "name": "Review repository writes",
+      "type": "sensitive_permission",
+      "enabled": true,
+      "severity": "high",
+      "action": "review",
+      "scope": "contents",
+      "access": "write"
+    },
+    {
+      "id": "HG-POL-003",
+      "name": "Review OIDC capability",
+      "type": "sensitive_permission",
+      "enabled": true,
+      "severity": "high",
+      "action": "review",
+      "scope": "id-token",
+      "access": "write"
+    },
+    {
+      "id": "HG-POL-004",
+      "name": "Review package writes",
+      "type": "sensitive_permission",
+      "enabled": true,
+      "severity": "high",
+      "action": "review",
+      "scope": "packages",
+      "access": "write"
+    },
+    {
+      "id": "HG-POL-005",
+      "name": "Review unresolved access",
+      "type": "unknown_permissions",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-POL-006",
+      "name": "Review pull request target context",
+      "type": "sensitive_trigger",
+      "enabled": true,
+      "severity": "high",
+      "action": "review",
+      "trigger": "pull_request_target"
+    },
+    {
+      "id": "HG-POL-007",
+      "name": "Warn about existing debt",
+      "type": "existing_findings",
+      "enabled": true,
+      "severity": "medium",
+      "action": "warn"
+    }
+  ]
+}

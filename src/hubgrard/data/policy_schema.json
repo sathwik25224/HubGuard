@@ -1,0 +1,108 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "mode": {
+      "enum": [
+        "new_changes",
+        "full_repository",
+        "audit"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "maxItems": 50
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "mode",
+    "rules"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "type": {
+          "enum": [
+            "deny_write_all",
+            "sensitive_permission",
+            "missing_explicit",
+            "unknown_permissions",
+            "sensitive_trigger",
+            "new_job_sensitive",
+            "mutable_action",
+            "restrict_scope",
+            "existing_findings"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "informational"
+          ]
+        },
+        "action": {
+          "enum": [
+            "allow",
+            "warn",
+            "review",
+            "block"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "access": {
+          "enum": [
+            "none",
+            "read",
+            "write"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,127}$"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "enabled",
+        "severity",
+        "action"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

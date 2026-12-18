@@ -174,3 +174,31 @@ must exclude advisory fields from security decisions. Offline JSON has stable
 sorted keys and no timestamps. Diagnostics and incomplete statuses must be retained
 by comparison consumers. There are no stored approvals or automatic migration of
 prior reports; schema 1.0 scans remain separate from schema 2.0 advice.
+
+## Day 3 review schema 3.0
+
+`compare` and `check` emit a separate schema, preserving the Day 1/2 contracts.
+The root includes `report_type: review`, tool/scanner version, analysis status,
+final decision/reasons, runtime access (`unknown`), comparison kind, selected
+policy/evaluation statistics, summary, BASE/HEAD snapshots, structure changes,
+permission changes, differential findings, context changes, policy results,
+recommendations, limitations and diagnostics. All fields are structured and the
+packaged `review_schema.json` rejects unknown fields.
+
+Snapshot schema `1.0` is distinguished from scan schema `1.0` by `report_type`.
+It contains the normalized declarations and offline evidence described in
+[comparison-engine.md](comparison-engine.md). Private context values are not
+serialized. No timestamps or absolute target/output paths appear in JSON.
+
+`permission_changes` includes unchanged rows. A null access level means an absent
+job; `unknown` means access cannot be established. Source-change rows use `*` and
+job/workflow/default source labels. Unknown-to-write is its own classification.
+`finding_changes` carries stable ID, status and nullable before/after records.
+Line/prose changes do not change finding identity. `policy_results` are distinct
+from scanner findings and carry severity, action, status and reason.
+
+Incomplete analysis suppresses policy evaluation and verified structural/access
+changes; findings remain UNVERIFIED. `rules_evaluated` is then zero, not a claim
+that rules passed. The INCOMPLETE decision outranks all findings. Report I/O
+failures use exit 2 and fixed stderr messages; a complete report written elsewhere
+does not make an unsuccessful output operation successful.

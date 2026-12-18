@@ -1,0 +1,8 @@
+name: Synthetic permission review
+on: push
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4

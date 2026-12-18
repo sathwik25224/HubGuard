@@ -1,0 +1,11 @@
+{
+  "a-safe": "PASS",
+  "b-sensitive-write": "REVIEW_REQUIRED",
+  "c-write-all": "BLOCKED",
+  "d-reduction": "PASS",
+  "e-existing-debt": "PASS_WITH_WARNINGS",
+  "f-unknown-to-write": "REVIEW_REQUIRED",
+  "g-trigger-change": "REVIEW_REQUIRED",
+  "h-invalid": "INCOMPLETE",
+  "i-head-policy": "BLOCKED"
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-{{ css_hash }}'; img-src 'none'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubgrard · Security review · {{ report.decision }}</title>
+<style>{{ css }}</style>
+</head>
+<body>
+<a class="skip" href="#review">Skip to review</a>
+<header><div class="brand">Hubgrard <span>LOCAL SECURITY REVIEW</span></div><div class="meta">v{{ report.scanner_version }} · {{ generated_at }}</div></header>
+<nav aria-label="Report sections"><a href="#review">Overview</a><a href="#permissions">Permissions</a><a href="#findings">Findings</a><a href="#policy">Policy</a><a href="#recommendations">Recommendations</a><a href="#limitations">Limitations</a></nav>
+<main id="review">
+<div class="title"><p class="eyebrow">GITHUB ACTIONS / PRE-MERGE ANALYSIS</p><h1>Security review</h1><p>{{ report.policy.name }} · {{ report.policy.mode }} · {{ report.comparison_kind|replace('_', ' ') }}</p></div>
+<section class="decision {{ report.decision|lower }}" aria-labelledby="decision-title"><div><p class="eyebrow">REVIEW DECISION</p><h2 id="decision-title">{{ report.decision|replace('_', ' ') }}</h2>{% for reason in report.decision_reasons %}<p>{{ reason }}</p>{% endfor %}</div><div class="decision-note"><strong>{{ report.analysis_status|upper }}</strong><p>Declared permissions only.<br>Runtime access remains unknown.</p><p>Enforcement: {{ 'enabled' if report.policy.enforced else 'disabled (audit)' }}</p></div></section>
+<section class="metrics" aria-label="Executive summary">
+{% for key, label in [('workflows_analyzed','Workflows analyzed'),('jobs_analyzed','Jobs analyzed'),('new_findings','New findings'),('resolved_findings','Resolved findings'),('permission_increases','Added / increased grants'),('permission_reductions','Reduced / removed grants'),('policy_violations','Policy matches'),('manual_reviews','Review matches')] %}<article class="metric"><span>{{ label }}</span><strong>{{ report.summary[key] }}</strong></article>{% endfor %}
+</section>
+{% include 'comparison.html' %}
+{% include 'findings.html' %}
+<section id="policy"><div class="section-title"><h2>Policy compliance</h2><span>{{ report.policy.mode }}</span></div><p>{{ report.policy.rules_evaluated }} rules evaluated · {{ report.policy.rules_passed }} passed · {{ report.policy.rules_violated }} violated · {{ report.policy.rules_requiring_review }} requiring review</p>
+<div class="table-wrap" role="region" aria-label="Policy results" tabindex="0"><table><thead><tr><th>Rule</th><th>Status</th><th>Severity / action</th><th>Job</th><th>Explanation</th></tr></thead><tbody>{% for result in report.policy_results %}<tr><td><strong>{{ result.rule_id }}</strong><br>{{ result.rule_name }}</td><td>{{ result.status }}</td><td><span class="badge {{ result.severity|lower }}">{{ result.severity }}</span><br>{{ result.action }}</td><td>{{ result.workflow or '—' }}<br>{{ result.job_id or '—' }}</td><td>{{ result.reason }}</td></tr>{% else %}<tr><td colspan="5">No policy results are available.</td></tr>{% endfor %}</tbody></table></div></section>
+<section id="improvements"><div class="section-title"><h2>Security improvements</h2><span>{{ report.summary.resolved_findings }} resolved findings</span></div><p>Reductions describe configuration changes; verify operational requirements before adopting them.</p><ul>{% for item in improvements %}<li><strong>{{ item.scope }}: {{ item.previous_access }} → {{ item.current_access or 'job removed' }}</strong> · {{ item.workflow }} / {{ item.job_id }}</li>{% else %}<li>No verified permission reductions or removals.</li>{% endfor %}</ul></section>
+<section id="recommendations"><div class="section-title"><h2>Recommendations</h2><span>Day 2 evidence engine · offline</span></div>{% for item in report.recommendations %}<details><summary>{{ item.workflow }} / {{ item.job_id }} <span class="badge">{{ item.confidence }} confidence</span></summary><div class="detail"><h3>{{ item.recommendation.status|replace('_',' ') }}</h3><p>{{ item.recommendation.reason }}</p><h4>Candidate permissions · review required</h4><ul>{% for scope, level in item.recommendation.candidate_permissions.items() %}<li>{{ scope }}: {{ level }}</li>{% else %}<li>No candidate scope grants. An empty candidate does not authorize removing all permissions.</li>{% endfor %}</ul><h4>Potential operational impact</h4><ul>{% for text in item.impact_analysis.operations_potentially_affected %}<li>{{ text }}</li>{% endfor %}</ul><h4>Manual checks</h4><ul>{% for text in item.impact_analysis.manual_verification %}<li>{{ text }}</li>{% endfor %}</ul><p>{{ item.impact_analysis.rollback }}</p></div></details>{% else %}<p>No analyzed jobs available for recommendations.</p>{% endfor %}</section>
+<section id="limitations"><h2>Analysis limitations</h2><ul>{% for text in report.limitations %}<li>{{ text }}</li>{% endfor %}</ul>{% for workflow in report.head.workflows %}{% for job in workflow.jobs %}{% if job.unresolved %}<p><strong>{{ workflow.path }} / {{ job.job_id }}</strong> · Unresolved: {{ job.unresolved|join(', ') }}</p>{% endif %}{% endfor %}{% endfor %}{% for diagnostic in report.diagnostics %}<p class="diagnostic"><strong>{{ diagnostic.code }}</strong> · {{ diagnostic.file or 'Analysis' }} · {{ diagnostic.message }}</p>{% endfor %}</section>
+</main><footer>Hubgrard · Local static analysis · No authenticated approval or security guarantee</footer>
+</body></html>

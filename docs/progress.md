@@ -541,3 +541,162 @@ repository with the completed Day 2 implementation. This publication targets
 Earlier no-publication statements describe the implementation stage. Local virtual
 environments, build artifacts and audit evidence remain excluded. Live Ollama
 generation remains unverified; no service deployment or account changes are included.
+
+## Day 3 — Operational security integration
+
+Implementation date: **2026-12-18 (Asia/Kolkata)**. Version **0.3.0**.
+Work remained in this trusted local development project. The starting tree was
+clean at `fcd04f31952432647121cee86a2d5a5de67774fe`; a 65-file checkpoint is retained
+at `work/day3/before.zip`. Existing instructions, source, tests and documentation
+were reviewed before changes. The baseline suite passed **252 tests**. No Git
+commit, push, deployment, account change, target execution or live CI activation
+was performed during Day 3.
+
+### Implemented
+
+- Internal validated snapshots reuse the scanner and offline Day 2 evidence over
+  one bounded byte discovery per repository. Relative identities, declaration
+  precedence, supported levels, uncertainty and source locations remain explicit.
+- Differential workflow/job, permission, finding and execution-context analysis.
+  Finding identities exclude lines/prose. Unknown-to-write is separate from a
+  proven increase; incomplete analyses never claim resolved findings or passed
+  policy rules. Policy evaluation indexes per-job changes to avoid rescanning
+  every comparison row for every rule.
+- Closed JSON policies with bounded decoding, predefined default/strict/development
+  policies, all requested rule categories and new/full/audit modes. HEAD cannot
+  auto-select or weaken its own review policy. Severity, confidence, action and
+  deterministic final decision are distinct fields.
+- `compare`, `check`, `policy list` and `policy validate`; existing scan, advice,
+  patch preview and optional AI commands are preserved. Compare/check always
+  disable AI. Policy outcomes use exits 0/1/2; incomplete overrides audit success.
+- Versioned deterministic JSON, plain text and a standalone dark HTML dashboard
+  with autoescaping, fixed navigation, native disclosures, responsive CSS and a
+  deny-by-default CSP. Explicit output uses no-follow, exclusive POSIX writes
+  outside targets. HTML timestamps are omitted in CI mode.
+- Nine executable CLI demonstrations using synthetic input, secure/restricted
+  examples, comparison/policy/dashboard/CI/threat-model documentation and an
+  updated README. No target workflow was executed.
+
+### Dependencies and configuration
+
+Added Jinja2 **3.1.6** (BSD, required escaped renderer) and jsonschema **4.26.0**
+(MIT, strict local JSON contracts). Their six transitive packages are attrs,
+jsonschema-specifications, MarkupSafe, referencing, rpds-py and typing-extensions.
+Licenses were checked from installed distribution metadata (MIT/BSD/PSF). Existing
+10 third-party lock records are unchanged. `uv.lock` pins all versions and hashes;
+PyPI metadata and OSV package-name/version queries used the previously approved
+public dependency-audit endpoints. The scanner itself has no service dependency.
+
+Scan schema 1.0 and advice schema 2.0 are unchanged except scanner version metadata.
+Snapshot 1.0 and review 3.0 are separate contracts. No persisted data or approval
+records need migration; there are no Day 4 approval features. Generated report
+folders and local tools/evidence remain Git-ignored.
+
+### Actual verification
+
+The final regression run passed **349 tests, 0 failed, 0 skipped** (97 new tests).
+No coverage percentage was measured. Additional checks verified:
+
+- Ruff's established E4/E7/E9/F/I/UP/B rules pass. An exploratory broader check
+  also surfaced a pre-existing RUF012 test-fixture style warning; unrelated tests
+  were preserved. Bandit has zero unresolved findings after reviewing the two
+  exit-code false positives and the explicitly trusted packaged-CSS boundary.
+- Source secret scanning has zero findings after excluding generated caches.
+  The initial scan identified only standard cache-tag signatures; these were
+  reviewed, retained in initial evidence and excluded from the source result.
+  Pattern scanning is not proof that secrets never existed.
+- OSV checked **18 locked third-party packages**, returned **0 advisories** and
+  no pagination. Metadata/licenses were checked; this is a point-in-time result.
+- Wheel and sdist build. Packaged schemas/policies/templates/CSS are present;
+  caches, environments and local output evidence are excluded. The build tool's
+  generic in-source-cache warning was checked against archive contents.
+- A fresh Python 3.12 environment installs the wheel and hash-checked runtime
+  dependencies **offline**. The first attempt lacked registry cache records for
+  MarkupSafe/rpds-py; an approved PyPI cache fill resolved it. Initial failure logs
+  remain retained. Isolated imports and seven help commands work outside source.
+- Four Day 1 fixture reports and six Day 2 advice/patch-preview reports match the
+  installed Day 2 release after normalizing scanner-version metadata.
+- All nine scenario decisions/exit codes match their expectations. Reports are
+  produced even when review blocks. All **35 fixture/example files** retain their
+  bytes and modification times across release checks.
+- HTML escaping, CSP hash, no external URLs/scripts, malicious filenames, terminal
+  controls, policy isolation, incomplete analysis, output traversal/symlinks,
+  overwrite refusal, empty reports and 150-job dashboard generation are tested.
+
+A real `examples/base` → `examples/head` review reports **BLOCKED**, one new PG001
+finding, 18 added/increased configurable scope grants, four policy matches
+(including three review matches), and exit **1**. Those scope rows describe the
+expanded declaration, not duplicate scanner findings or runtime token access.
+The read-to-write scenario reports REVIEW_REQUIRED; unchanged broad debt warns;
+reductions pass; malformed HEAD is INCOMPLETE and its former finding is UNVERIFIED.
+
+### Exact setup and reproduction
+
+From this trusted project root (Python 3.12 and uv required):
+
+```bash
+uv sync --locked --group build --python 3.12
+source .venv/bin/activate
+pytest -q
+hubgrard --help
+hubgrard compare --help
+hubgrard check --help
+hubgrard policy --help
+hubgrard policy validate policies/strict.json
+hubgrard policy list
+hubgrard scan tests/fixtures/broad --format json
+hubgrard advise tests/fixtures/checkout_only --no-ai --patch-preview
+hubgrard compare examples/base examples/head --format json --ci
+hubgrard compare examples/base examples/head --out outputs/new-day3-review --ci
+hubgrard compare examples/base examples/head --mode audit
+hubgrard check examples/secure --policy strict
+uv build --offline --no-build-isolation --out-dir work/new-day3-dist
+```
+
+The two broad comparisons intentionally exit 1; audit and secure checks exit 0.
+Choose new report destinations. Do not place outputs within scanned targets.
+The exact local final test command was:
+
+```bash
+.venv/bin/pytest -q --basetemp=work/day3/pytest-final --junitxml=outputs/day3/pytest-final.xml
+work/review-tools/bin/ruff check --select E4,E7,E9,F,I,UP,B src tests
+work/review-tools/bin/bandit -q -r src
+```
+
+Release verification command arguments and observed exits are saved under
+`outputs/day3/final/release-commands.json`; final dashboard is
+`outputs/day3/final/demo/review.html`. Test XML/text, dependency/SAST/secret results,
+initial failure records and file inventory are under `outputs/day3/`. The trusted
+release helper is `work/day3/verify_release.py`. These local artifacts are excluded
+from publication.
+
+### Remaining acceptance work and Day 4 handoff
+
+**Desktop/mobile visual verification remains unfinished.** Local Chrome failed to
+initialize its sandbox; the in-app browser security policy rejected local-file
+URLs. No protection was bypassed. Automated HTML/security/responsive-rule tests
+pass, but they do not substitute for opening the dashboard at desktop and mobile
+widths. This is the remaining Day 3 acceptance item, not a passing/skipped test.
+
+Optional live Ollama generation and non-Linux behavior remain unverified from
+Day 2. Static analysis cannot establish runtime grants, repository defaults,
+third-party action behavior or cloud trust; unknown operations need investigation.
+Snapshot context comparison is conservative and reports only changed categories,
+not private values. Stable local filesystem trees are required; output bundles
+can be partial on I/O failure and are not authenticated or tamper-proof.
+
+The separated snapshot/comparison/policy/decision interfaces are ready for Day 4
+extension. Before claiming complete Day 3 acceptance, finish browser visual review
+and independent code review. Day 4 should explicitly design trusted context
+binding, approval persistence/expiry/invalidation and migration semantics; none
+of those features or hosted authentication/infrastructure was added here.
+
+## Day 3 publication follow-up — 2026-12-18 local date
+
+The owner separately authorized updating the existing `sathwik25224/HubGuard`
+repository with the Day 3 implementation. This publication targets `main` and
+includes version 0.3.0, source, synthetic examples, policies, tests and documentation.
+Earlier no-publication statements describe the implementation stage. Generated
+reports, audit evidence, caches and virtual environments remain local and ignored.
+Desktop/mobile visual verification remains pending, as documented above; publishing
+this implementation does not mark that acceptance check complete.

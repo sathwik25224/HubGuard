@@ -4,11 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hubgrard"
-version = "0.2.0"
-description = "Local, read-only GitHub Actions permission analysis and remediation advice"
+version = "0.3.0"
+description = "Local, read-only GitHub Actions permission comparison, policy enforcement and reporting"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = ["ruamel.yaml==0.19.1"]
+dependencies = ["ruamel.yaml==0.19.1", "Jinja2==3.1.6", "jsonschema==4.26.0"]
 
 [project.scripts]
 hubgrard = "hubgrard.cli:main"

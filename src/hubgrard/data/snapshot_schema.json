@@ -1,0 +1,763 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "report_type": {
+      "enum": [
+        "snapshot"
+      ]
+    },
+    "scanner_version": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "catalog_version": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "analysis_status": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "source_status": {
+      "enum": [
+        "complete",
+        "incomplete",
+        "no_workflows"
+      ]
+    },
+    "runtime_access": {
+      "enum": [
+        "unknown"
+      ]
+    },
+    "workflows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Workflow"
+      },
+      "maxItems": 100
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "maxItems": 20000
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 4096
+      },
+      "maxItems": 64
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_type",
+    "scanner_version",
+    "catalog_version",
+    "analysis_status",
+    "source_status",
+    "runtime_access",
+    "workflows",
+    "diagnostics",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Workflow": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^\\.github/workflows/[^/]+\\.ya?ml$",
+          "maxLength": 300
+        },
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^\\.github/workflows/[^/]+\\.ya?ml$",
+          "maxLength": 300
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "maxItems": 64
+        },
+        "declared_permissions": {
+          "$ref": "#/$defs/PermissionBlock"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Job"
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "path",
+        "workflow_id",
+        "triggers",
+        "declared_permissions",
+        "jobs"
+      ],
+      "additionalProperties": false
+    },
+    "PermissionBlock": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "absent",
+            "empty",
+            "read-all",
+            "write-all",
+            "mapping",
+            "invalid"
+          ]
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "declarations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "declared_level": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "read",
+                      "write",
+                      "none",
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "supported": {
+                "type": "boolean"
+              },
+              "source_location": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Location"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "scope",
+              "declared_level",
+              "supported",
+              "source_location"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20000
+        }
+      },
+      "required": [
+        "kind",
+        "source_location",
+        "valid",
+        "declarations"
+      ],
+      "additionalProperties": false
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "line",
+        "column"
+      ],
+      "additionalProperties": false
+    },
+    "Job": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,127}$"
+        },
+        "source_location": {
+          "$ref": "#/$defs/Location"
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "maxItems": 64
+        },
+        "permission_source": {
+          "enum": [
+            "workflow",
+            "job",
+            "default"
+          ]
+        },
+        "declared_permissions": {
+          "$ref": "#/$defs/PermissionBlock"
+        },
+        "permissions": {
+          "type": "object",
+          "maxProperties": 1000,
+          "propertyNames": {
+            "pattern": "^(\\*|\\[invalid-scope\\]|[a-z][a-z0-9-]{0,63})$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "read",
+              "write",
+              "none",
+              "unknown"
+            ]
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 1000
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 1000
+        },
+        "recommendation_confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            "unknown"
+          ]
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "maxItems": 100
+        },
+        "recommendation": {
+          "$ref": "#/$defs/Recommendation"
+        },
+        "impact_analysis": {
+          "$ref": "#/$defs/Impact"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "job_id",
+        "source_location",
+        "triggers",
+        "permission_source",
+        "declared_permissions",
+        "permissions",
+        "findings",
+        "evidence",
+        "recommendation_confidence",
+        "unresolved",
+        "recommendation",
+        "impact_analysis",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^finding-[0-9a-f]{64}$"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^\\.github/workflows/[^/]+\\.ya?ml$",
+          "maxLength": 300
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,127}$"
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "maxItems": 64
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "declared_level": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "permission_source": {
+          "enum": [
+            "workflow",
+            "job",
+            "default"
+          ]
+        },
+        "rule_id": {
+          "enum": [
+            "PG001",
+            "PG002",
+            "PG003"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "warning",
+            "notice"
+          ]
+        },
+        "category": {
+          "enum": [
+            "broad_access",
+            "capability_review",
+            "unknown_default"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "id",
+        "file",
+        "job_id",
+        "triggers",
+        "scope",
+        "declared_level",
+        "source_location",
+        "permission_source",
+        "rule_id",
+        "severity",
+        "category",
+        "reason",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^evidence-[0-9a-f]{64}$"
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "source_location": {
+          "$ref": "#/$defs/Location"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "action",
+        "version",
+        "operation",
+        "source_location"
+      ],
+      "additionalProperties": false
+    },
+    "Recommendation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "REQUIRED_BY_RULE",
+            "POTENTIALLY_EXCESSIVE",
+            "INSUFFICIENT_EVIDENCE",
+            "MANUAL_REVIEW",
+            "NO_CHANGE_RECOMMENDED"
+          ]
+        },
+        "candidate_permissions": {
+          "type": "object",
+          "maxProperties": 1000,
+          "propertyNames": {
+            "pattern": "^(\\*|\\[invalid-scope\\]|[a-z][a-z0-9-]{0,63})$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "read",
+              "write",
+              "none",
+              "unknown"
+            ]
+          }
+        },
+        "permission_analysis": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "declared_level": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "read",
+                      "write",
+                      "none",
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "candidate_level": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "read",
+                      "write",
+                      "none",
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "scope",
+              "declared_level",
+              "candidate_level",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20000
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxItems": 32
+        },
+        "manual_review_required": {
+          "type": "boolean"
+        },
+        "patch_eligible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "candidate_permissions",
+        "permission_analysis",
+        "reason",
+        "assumptions",
+        "manual_review_required",
+        "patch_eligible"
+      ],
+      "additionalProperties": false
+    },
+    "Impact": {
+      "type": "object",
+      "properties": {
+        "current_security_exposure": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxItems": 20000
+        },
+        "proposed_permission_changes": {
+          "type": "object",
+          "maxProperties": 1000,
+          "propertyNames": {
+            "pattern": "^(\\*|\\[invalid-scope\\]|[a-z][a-z0-9-]{0,63})$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "read",
+              "write",
+              "none",
+              "unknown"
+            ]
+          }
+        },
+        "permissions_being_removed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "from": {
+                "enum": [
+                  "read",
+                  "write",
+                  "none",
+                  "unknown"
+                ]
+              },
+              "to": {
+                "enum": [
+                  "read",
+                  "write",
+                  "none",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "scope",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20000
+        },
+        "operations_potentially_affected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxItems": 32
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            "unknown"
+          ]
+        },
+        "unresolved_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "maxItems": 100
+        },
+        "manual_verification": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxItems": 32
+        },
+        "rollback": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "current_security_exposure",
+        "proposed_permission_changes",
+        "permissions_being_removed",
+        "operations_potentially_affected",
+        "confidence",
+        "unresolved_dependencies",
+        "manual_verification",
+        "rollback"
+      ],
+      "additionalProperties": false
+    },
+    "Diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\.github/workflows/[^/]+\\.ya?ml$",
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "file",
+        "job_id",
+        "scope",
+        "source_location"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

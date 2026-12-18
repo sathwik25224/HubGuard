@@ -5,9 +5,11 @@
 Hubgrard helps repository maintainers identify jobs that declare broad access,
 review sensitive write capabilities, and trace each declaration to its workflow
 file and source line. It scans a local checkout and produces readable text or
-structured JSON without executing workflows or contacting GitHub. Day 2 adds
-static operation evidence, deterministic least-privilege advice, review-only patch
-previews and optional local Ollama explanations.
+structured JSON without executing workflows or contacting GitHub. It compares
+BASE and HEAD snapshots, separates new risks from existing debt, evaluates trusted
+JSON policies and generates a standalone HTML security dashboard. Static evidence,
+least-privilege advice, review-only patch previews and optional local explanations
+remain available through the advice command.
 
 **Declared permissions are not runtime grants.** Repository settings, fork
 restrictions, actor context and other platform policies can affect actual access.
@@ -19,15 +21,15 @@ identifier, `HubGuard`.
 
 | Status | Details |
 | --- | --- |
-| Current version | `0.2.0` — Day 2 analysis and remediation advice |
+| Current version | `0.3.0` — Day 3 comparison, policy enforcement and reporting |
 | Runtime | Python `3.12` |
 | Verified platform | Linux |
 | Scan behavior | Offline, read-only; no GitHub token required |
-| Reports | Scan schema `1.0`; advice schema `2.0`; deterministic offline output |
-| Regression suite | 252 tests passed; none skipped in the Day 2 verification |
+| Reports | Scan/snapshot schema `1.0`; advice `2.0`; review `3.0` |
+| Regression suite | 349 passed, 0 failed, 0 skipped; [verification details](docs/progress.md#day-3--operational-security-integration) |
 
 [Why Hubgrard](#why-hubgrard) · [Quick start](#quick-start) ·
-[Usage](#usage) · [Example](#example-review) · [Rules](#review-rules) ·
+[Compare and enforce](#compare-and-enforce) · [Usage](#usage) · [Example](#example-review) · [Rules](#review-rules) ·
 [Permission model](#permission-model) · [Security](#security-and-input-limits) ·
 [Development](#development) · [Roadmap](#roadmap)
 
@@ -38,7 +40,11 @@ job block replaces the workflow block, and an omitted block may leave access to
 repository defaults. Reading a single `permissions:` line rarely explains every
 job in a workflow.
 
-Hubgrard answers four practical questions:
+Hubgrard answers practical review questions:
+
+- Which permissions or execution contexts changed between BASE and HEAD?
+- Which findings are new, resolved, unchanged or unverified?
+- Which trusted policies require blocking or human review?
 
 - Which jobs select a broad `write-all` declaration?
 - Which jobs explicitly request sensitive write capabilities that need review?
@@ -52,7 +58,7 @@ are reported explicitly, so missing results cannot be mistaken for a clean revie
 
 Requirements: **Python 3.12**, **uv**, and a Linux environment. Run these commands
 from the root of this updated, trusted project checkout; pass other repositories
-only to `scan`.
+only as data inputs to `scan`, `advise`, `compare` or `check`.
 
 ```bash
 uv sync --locked --python 3.12
@@ -86,6 +92,67 @@ Bootstrap commands download software; follow your environment's network policy.
 
 </details>
 
+## Compare and enforce
+
+Use independently trusted local BASE and HEAD snapshots:
+
+```bash
+hubgrard compare examples/base examples/head
+hubgrard compare examples/base examples/head --format json --ci
+hubgrard compare examples/base examples/head --policy policies/strict.json
+hubgrard compare examples/base examples/head --out outputs/review-001 --ci
+hubgrard compare examples/base examples/head --mode audit
+hubgrard policy list
+hubgrard policy validate policies/default.json
+hubgrard check examples/secure --policy strict
+hubgrard check examples/secure --format html --output outputs/secure-dashboard.html
+```
+
+The base/head demonstration introduces `write-all`: it returns **BLOCKED (exit 1)**
+and still generates requested reports. A contents read-to-write change produces
+**REVIEW_REQUIRED**. Unchanged debt warns under the default policy; a reduction to
+contents read passes. Unknown-to-write requires investigation and is never called
+a proven escalation. See [all nine scenarios](examples/README.md).
+
+`--out DIR` creates `review.json`, `review.html` and `summary.txt`; open the HTML
+locally. It is incompatible with `--format` and `--output`. Every destination must
+be outside the scanned targets and must not exist already. The CLI refuses
+symlinks and overwrites. Plain output goes to stdout; `--format json` remains
+machine-readable. `--ci` omits the HTML generation date for deterministic results.
+Comparison and checking always disable AI and never need network access.
+
+| Command | Purpose |
+| --- | --- |
+| `scan PATH [--format text/json]` | Original declared-permission review |
+| `advise PATH [--no-ai] [--patch-preview]` | Evidence and review-only remediation |
+| `compare BASE HEAD` | Differential review; default policy uses new changes |
+| `check PATH` | Single-repository review; defaults to full policy evaluation |
+| `policy validate FILE` / `policy list` | Validate trusted JSON / list packaged policies |
+| `ai status` | Inspect the optional local explanation provider |
+
+For `compare`/`check`, exit **0** means PASS/PASS_WITH_WARNINGS, **1** means
+BLOCKED/REVIEW_REQUIRED and **2** means INCOMPLETE or an operational failure.
+Audit mode preserves policy matches but complete audits exit 0. Incomplete analysis
+always exits 2. Empty snapshots remain explicitly `no_workflows`; zero-job review
+success is not proof that workflows were examined. `scan`/`advise` still exit 2
+when no workflows are found.
+
+```text
+BASE + HEAD → existing secure scanner + offline evidence → normalized snapshots
+            → permission / finding / context comparison → trusted policy
+            → severity + deterministic decision → terminal / JSON / HTML
+```
+
+Policies are loaded only by explicit selection or from packaged defaults, never
+from HEAD automatically. Use `default`, `strict`, `development`, or a trusted
+external file. Full JSON review schema `3.0` includes both normalized snapshots,
+all scope rows, stable finding identities, policy results, recommendations and
+limitations. Severity, evidence confidence, policy action and decision stay separate.
+
+Read the [comparison design](docs/comparison-engine.md),
+[policy reference](docs/policy-engine.md), [dashboard guide](docs/dashboard.md),
+[non-executing CI example](docs/ci-integration.md) and [threat model](docs/threat-model.md).
+
 ## Usage
 
 Scan an existing local repository:
@@ -115,7 +182,7 @@ stdout and does not create or modify target files.
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Complete scan, with or without findings |
-| `1` | Reserved for future policy violations; not used in this version |
+| `1` | Not used by `scan`/`advise`; `compare`/`check` use it for BLOCKED or REVIEW_REQUIRED |
 | `2` | Invalid input or arguments, incomplete scan, or no workflows |
 
 `no_workflows` is a distinct report status, not a successful clean scan. Missing
@@ -142,7 +209,7 @@ Excerpt from the actual JSON report:
 ```json
 {
   "schema_version": "1.0",
-  "scanner_version": "0.2.0",
+  "scanner_version": "0.3.0",
   "scan_status": "complete",
   "runtime_access": "unknown",
   "summary": {
@@ -257,8 +324,10 @@ strings again for their own display context.
   unverified.
 - A concurrently edited directory is not an atomic snapshot. Directory enumeration
   duration is not separately bounded, and hostile/network filesystems are unverified.
-- Automatic remediation, comparison baselines and policy-gating exit code `1` are
-  not implemented yet.
+- Reports are editable local artifacts, not authenticated approvals or tamper-proof
+  evidence. Automatic remediation and persistent approvals are not implemented.
+- Desktop/mobile visual acceptance remains unverified because browser sandbox/URL
+  restrictions blocked local preview; automated dashboard security tests pass.
 
 ## Development
 
@@ -271,7 +340,7 @@ package and executable names are not retained as aliases. For separately managed
 installations, install the renamed distribution in a new environment.
 
 Scan JSON schema `1.0`, rule IDs and fields are unchanged; scanner version is
-now `0.2.0`. Advice has a separate `2.0` schema. Compare reports only under compatible
+now `0.3.0`. Advice retains schema `2.0`; review output uses `3.0`. Compare reports only under compatible
 scanner/catalog versions. Optional local AI configuration uses the `HUBGRARD_AI_*`
 environment variables; no persisted settings or credentials are migrated. Historical local artifacts and verification records keep their original
 names and contents.
@@ -293,7 +362,8 @@ executed. The regression suite covers permission replacement/inheritance, unknow
 defaults, YAML restrictions, source lines, filesystem boundaries, resource limits,
 deterministic output, terminal escaping and read-only/offline scan behavior.
 
-Runtime parsing uses `ruamel.yaml==0.19.1`; tests use `pytest==9.2.0`. Versions and
+Runtime parsing uses `ruamel.yaml==0.19.1`, templates use `Jinja2==3.1.6`,
+and strict JSON contracts use `jsonschema==4.26.0`; tests use `pytest==9.2.0`. Versions and
 artifact hashes are fixed in `uv.lock`. The optional `build` dependency group also
 locks the build backend and its dependencies:
 
@@ -304,9 +374,8 @@ uv build --no-build-isolation --out-dir work/dist
 
 After the dependencies are cached, these commands also support `--offline`.
 The wheel has been installed and exercised in a separate environment, outside the
-source directory. The current local verification recorded **128 passed, 0 failed,
-0 skipped**. Detailed implementation history, security review and remaining manual
-checks are in [progress notes](docs/progress.md).
+source directory. Actual test counts, release verification and remaining manual checks are recorded
+in [progress notes](docs/progress.md).
 
 ### Project structure
 
@@ -318,7 +387,11 @@ checks are in [progress notes](docs/progress.md).
 | `src/hubgrard/permissions.py` | Scope validation and declaration precedence |
 | `src/hubgrard/rules.py` | PG001–PG003 review rules |
 | `src/hubgrard/models.py` | Structured report types and limitations |
-| `tests/` | Regression tests and four synthetic fixture repositories |
+| `src/hubgrard/comparison/` | Normalized snapshots, permission/finding/context differences |
+| `src/hubgrard/policy/`, `risk/` | Trusted policy evaluation, severity and deterministic decisions |
+| `src/hubgrard/reporting/`, `dashboard/` | Text, JSON, secure output handling and standalone HTML |
+| `src/hubgrard/data/`, `policies/` | Packaged catalogs, schemas and predefined policy examples |
+| `tests/`, `examples/` | Regression/security tests and synthetic repository scenarios |
 | `docs/` | Report schema, implementation history and review checklist |
 | `pyproject.toml`, `uv.lock` | Package configuration and locked dependencies |
 
@@ -426,10 +499,11 @@ Read [AI architecture](docs/ai-architecture.md), [remediation methodology](docs/
 
 ## Roadmap
 
-Day 3 can consume versioned advice records keyed by `(workflow, job_id)`, retaining
-incomplete states, deterministic findings, candidate permissions and explicit
-uncertainty. Comparison/history, policy gating, dashboards, GitHub authentication,
-approval records and automatic pull requests are not implemented in Day 2.
+Day 3 provides local comparisons, policy gates and reporting. Day 4 can build
+context-bound approval records on the separated snapshot, comparison and decision
+interfaces. Persisted approvals, cryptographic context binding, expiry, invalidation,
+GitHub authentication, hosted infrastructure and automatic remediation remain out
+of scope. No generated report establishes approval today.
 
 ## License
 

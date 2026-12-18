@@ -125,7 +125,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     advice.add_argument("--patch-preview", action="store_true", help="Show review-only permission diffs; never write workflows.")
     ai = subparsers.add_parser("ai", help="Inspect the optional local explanation provider.")
     ai.add_subparsers(dest="ai_command", required=True).add_parser("status", help="Check local model availability without downloading it.")
+    from .reporting.review_cli import add_commands, run
+    add_commands(subparsers)
     args = parser.parse_args(argv)
+    if args.command in {"compare", "check", "policy"}:
+        return run(args, parser)
     if args.command == "ai":
         from .ai.ollama_client import AIConfig, AIUnavailable, OllamaClient
         try:

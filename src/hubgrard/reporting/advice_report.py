@@ -9,7 +9,7 @@ from ..ai.response_validator import InvalidResponse, validate_response
 from ..ai.sanitizer import sanitize
 from ..analysis.context_analyzer import analyze_context
 from ..cli import scan_discovery
-from ..discovery import discover
+from ..discovery import Discovery, discover
 from ..models import Diagnostic, InputError
 from ..parser import parse_yaml
 from ..remediation.impact_analyzer import impact
@@ -27,8 +27,9 @@ def advise(
     explain: bool = False,
     no_ai: bool = False,
     patch_preview: bool = False,
+    discovery: Discovery | None = None,
 ) -> dict:
-    snapshot = discover(path)
+    snapshot = discover(path) if discovery is None else discovery
     scan = scan_discovery(snapshot)
     sources = {file.file: file.content for file in snapshot.files}
     current_file = None

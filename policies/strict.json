@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "name": "Hubgrard Strict Security Policy",
+  "mode": "full_repository",
+  "rules": [
+    {
+      "id": "HG-POL-001",
+      "name": "Block broad access",
+      "type": "deny_write_all",
+      "enabled": true,
+      "severity": "critical",
+      "action": "block"
+    },
+    {
+      "id": "HG-POL-002",
+      "name": "Restrict repository writes",
+      "type": "restrict_scope",
+      "enabled": true,
+      "severity": "high",
+      "action": "block",
+      "scope": "contents",
+      "access": "read"
+    },
+    {
+      "id": "HG-POL-003",
+      "name": "Restrict package writes",
+      "type": "restrict_scope",
+      "enabled": true,
+      "severity": "high",
+      "action": "block",
+      "scope": "packages",
+      "access": "read"
+    },
+    {
+      "id": "HG-POL-004",
+      "name": "Restrict OIDC requests",
+      "type": "restrict_scope",
+      "enabled": true,
+      "severity": "high",
+      "action": "block",
+      "scope": "id-token",
+      "access": "none"
+    },
+    {
+      "id": "HG-POL-005",
+      "name": "Require explicit declarations",
+      "type": "missing_explicit",
+      "enabled": true,
+      "severity": "high",
+      "action": "block"
+    },
+    {
+      "id": "HG-POL-006",
+      "name": "Review unknown access",
+      "type": "unknown_permissions",
+      "enabled": true,
+      "severity": "high",
+      "action": "review"
+    },
+    {
+      "id": "HG-POL-007",
+      "name": "Review third-party action references",
+      "type": "mutable_action",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-POL-008",
+      "name": "Review write-capable new jobs",
+      "type": "new_job_sensitive",
+      "enabled": true,
+      "severity": "high",
+      "action": "review"
+    },
+    {
+      "id": "HG-POL-009",
+      "name": "Review privileged trigger context",
+      "type": "sensitive_trigger",
+      "enabled": true,
+      "severity": "high",
+      "action": "review",
+      "trigger": "pull_request_target"
+    }
+  ]
+}
