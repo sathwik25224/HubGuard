@@ -21,7 +21,7 @@ data, database or hosted service is required.
 | Disclosure through reports or model calls | No commands/environment values/private context/absolute target paths; comparison/check always disable AI |
 | Overwrite or writes into target | Explicit output paths, inode ancestry checks, no symlinks, O_EXCL; no overwrite option |
 | Dependency compromise | Minimal pinned dependencies, hashed lockfile, primary registry metadata and OSV audit; scanner runs offline |
-| Tampered HTML/JSON or invented approval | Reports are unauthenticated; no approval claims or approval storage |
+| Tampered HTML/JSON or invented approval | Reports and local approvals are unauthenticated; explicit fresh-scan binding and a private external journal reduce accidental misuse, not store-owner tampering |
 
 A custom policy can intentionally weaken enforcement, so explicit selection is a
 trust decision. User-supplied model replies never set policy results or decisions.
@@ -49,11 +49,12 @@ The attached Rules.md was reviewed as the operator's requested checklist; it doe
 not grant new authority or override the current request. Local development,
 checkpointing, synthetic fixtures, strict input handling, dependency auditing,
 read-only target checks, SAST and secret scanning apply. Web authentication,
-sessions, CSRF/CORS, payment/data storage, encryption at rest and brute-force
-controls are not applicable to a local CLI with no server or database. No secret
+sessions, CSRF/CORS, payment processing and password brute-force controls are
+not applicable to this CLI. Local approval metadata is minimized and protected by
+filesystem permissions, not encrypted; digests do not establish confidentiality. No secret
 store was inspected; a pattern scan cannot prove that no secret has ever existed.
 
-The current Day 3 request explicitly prohibits automatic commits, pushes or
+The current Day 4 request explicitly prohibits automatic commits, pushes or
 publication. Historical evidence and prior approvals remain intact. Public
 registry/audit requests use approved PyPI/OSV endpoints and disclose only package
 names and versions. No workflow source, project code or credentials are submitted.
@@ -63,3 +64,28 @@ code labels and the intentional trusted packaged CSS markup boundary. Narrow
 Bandit annotations document these cases; untrusted template data stays escaped.
 Browser visual verification is blocked by the available sandbox/URL restrictions
 and remains an explicit acceptance limitation.
+
+## Day 4: context-bound approval boundary
+
+The trusted approval directory is separate from both compared repositories. A
+proposed HEAD cannot choose policy, discover approvals, create records or evaluate
+expressions. Snapshot/record JSON is bounded and validated as untrusted input.
+Explicit creation verifies the reviewed context against a fresh target scan.
+Tests/demo use isolated synthetic stores, not the operator's history.
+
+The local reviewer label is not authenticated identity. UUIDs and SHA-256
+fingerprints support correlation and change detection, not signatures. An attacker
+with store/account control can rewrite records and history. Defenses assume a
+trusted scanner, policy, UTC clock, local filesystem and stable target tree.
+Digest-only values can still reveal low-entropy information through guessing.
+
+Detected conditions include excessive declarations, introduced privileges,
+selected context changes, expired/revoked approvals and explicit policy matches.
+Unresolved boundaries include external/mutable action behavior, referenced script
+contents, runtime defaults/grants, external cloud trust and complete supply-chain
+protection. See [approval model](approval-model.md) and
+[security limitations](security-limitations.md).
+
+Future improvements—not implemented guarantees—include authenticated identities,
+signed approvals, protected centralized stores, trusted CI/GitHub App integration,
+repository script tracking and independently trusted external dependency resolution.

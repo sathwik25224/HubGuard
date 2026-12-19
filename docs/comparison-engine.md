@@ -1,6 +1,6 @@
 # Comparison engine
 
-Hubgrard 0.3.0 compares two local, stable repository directories without fetching
+Hubgrard compares two local, stable repository directories without fetching
 Git refs, contacting GitHub, running workflows or invoking the optional model.
 
 ```text
@@ -55,7 +55,9 @@ UNVERIFIED and permission/context/structure diffs are suppressed. No missing
 result can be reported as a verified resolution.
 
 Only matching scanner and catalog versions can be compared internally. There is
-no snapshot-file import/export CLI in Day 3. The bounded decoder validates stored
+no import/export CLI for this internal Day 3 snapshot contract. Day 4 provides
+`security_snapshot` envelopes through `snapshot` and `snapshot-info`, with context
+binding and depth-40 validation. The original bounded decoder validates stored
 snapshot data, but private context is deliberately not serialized; serialized
 snapshots alone cannot reconstruct a full context comparison.
 
@@ -82,3 +84,14 @@ result rows. Review schema bounds include 40,000 permission/finding change rows.
 Explicit report output is capped at 64 MiB combined UTF-8 content. These are local
 resource protections, not GitHub limits. Oversized or unsupported analysis fails
 closed with `INCOMPLETE`/exit 2.
+
+
+## Optional context-bound approval monitoring
+
+`--repo-id` and `--approvals` enable the separate versioned approval assessment.
+Security contexts use typed canonicalization described in
+[context-fingerprinting.md](context-fingerprinting.md); this does not silently
+change the legacy private comparison representation above. Schema 4.0 combines
+existing comparison data with approval state, drift and history. Incomplete context
+in either target suppresses false resolved-finding/removal claims. Explicit policy
+or `--require-approvals` enables enforcement; existing rules still apply.

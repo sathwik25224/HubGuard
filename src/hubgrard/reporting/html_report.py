@@ -27,7 +27,12 @@ def _display(value):
 
 
 def render_html(report: dict, *, generated_at: str | None = None) -> str:
-    validate_document(report, "review_schema.json")
+    validate_document(
+        report,
+        "approval_review_schema.json"
+        if report.get("schema_version") == "4.0"
+        else "review_schema.json",
+    )
     data = _display(report)
     jobs = index_jobs(data["base"]) | index_jobs(data["head"])
     groups = {

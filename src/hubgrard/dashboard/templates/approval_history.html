@@ -1,0 +1,3 @@
+<section id="approval-history"><h2>Approval history</h2><p>Comparisons leave history unchanged unless observation persistence is explicitly requested.</p><div class="table-wrap"><table><thead><tr><th>Event</th><th>Time</th><th>Approval</th><th>Reason / replacement</th></tr></thead><tbody>
+{% for item in report.approval_review.history %}<tr><td>{{ item.type }}</td><td>{{ item.at }}</td><td>{{ item.approval_id }}</td><td>{{ item.reason }}{% if item.replacement_id %}<br>Replaced by {{ item.replacement_id }}{% endif %}</td></tr>{% else %}<tr><td colspan="4">No recorded history.</td></tr>{% endfor %}
+</tbody></table></div></section>

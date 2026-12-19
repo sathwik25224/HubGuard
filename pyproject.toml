@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hubgrard"
-version = "0.3.0"
-description = "Local, read-only GitHub Actions permission comparison, policy enforcement and reporting"
+version = "1.0.0rc1"
+description = "Local GitHub Actions permission review, context-bound approvals and policy enforcement"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = ["ruamel.yaml==0.19.1", "Jinja2==3.1.6", "jsonschema==4.26.0"]
@@ -14,7 +14,7 @@ dependencies = ["ruamel.yaml==0.19.1", "Jinja2==3.1.6", "jsonschema==4.26.0"]
 hubgrard = "hubgrard.cli:main"
 
 [dependency-groups]
-dev = ["pytest==9.2.0"]
+dev = ["pytest==9.2.0", "coverage==7.10.6"]
 build = ["hatchling==1.28.0"]
 
 [tool.pytest.ini_options]
@@ -23,3 +23,7 @@ addopts = "-ra"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hubgrard"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/docs", "/examples", "/policies", "/README.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/pyproject.toml", "/uv.lock", "/.gitignore", "/.env.example", "/LICENSE*"]
+exclude = ["**/__pycache__", "**/*.pyc", "/work", "/outputs", "/.venv*", "/.coverage*"]

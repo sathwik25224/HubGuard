@@ -11,3 +11,22 @@ outputs/
 /.env
 
 /reports/
+
+# Local test, review and approval state (never publish real reviewer records).
+.venv-*/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.env.*
+!/.env.example
+/approvals/
+/.hubgrard/
+/snapshots/
+*.approval.json
+*.security-snapshot.json
+*.pem
+*.key
+.vscode/
+.idea/
+*.swp

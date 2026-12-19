@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "name": "Hubgrard Approval Policy",
+  "mode": "full_repository",
+  "rules": [
+    {
+      "id": "HG-BROAD",
+      "name": "Reject broad declarations",
+      "type": "deny_write_all",
+      "enabled": true,
+      "severity": "high",
+      "action": "block"
+    },
+    {
+      "id": "HG-APR-001",
+      "name": "Require sensitive job approval",
+      "type": "require_sensitive_job_approval",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-APR-002",
+      "name": "Require reapproval on context change",
+      "type": "require_reapproval_on_context_change",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-APR-003",
+      "name": "Require reapproval on permission change",
+      "type": "require_reapproval_on_permission_change",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-APR-004",
+      "name": "Reject expired approval",
+      "type": "reject_expired_approval",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-APR-005",
+      "name": "Reject revoked approval",
+      "type": "reject_revoked_approval",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-APR-006",
+      "name": "Require review on action change",
+      "type": "require_review_on_action_change",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-APR-007",
+      "name": "Require review on environment change",
+      "type": "require_review_on_environment_change",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    },
+    {
+      "id": "HG-APR-008",
+      "name": "Require review on script change",
+      "type": "require_review_on_script_change",
+      "enabled": true,
+      "severity": "medium",
+      "action": "review"
+    }
+  ]
+}

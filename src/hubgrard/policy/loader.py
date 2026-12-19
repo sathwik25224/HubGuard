@@ -10,7 +10,7 @@ from ..models import InputError
 from ..permissions import SCOPE_LEVELS
 from .schema import decode_bounded, validate_document
 
-PREDEFINED = ("default", "strict", "development")
+PREDEFINED = ("default", "strict", "development", "approval")
 
 
 def validate_policy(policy: dict) -> dict:

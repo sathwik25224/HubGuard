@@ -2,14 +2,32 @@
 
 from ..comparison.workflow_matcher import index_jobs
 from ..models import InputError
+from .approval_rules import RULES, match
 from .evaluator import evaluate_rule
 from .loader import validate_policy
 
 MAX_POLICY_RESULTS = 10000
 
 
-def evaluate_policy(policy: dict, base: dict, head: dict, changes: dict) -> list[dict]:
+def evaluate_policy(
+    policy: dict,
+    base: dict,
+    head: dict,
+    changes: dict,
+    *,
+    approvals: dict | None = None,
+) -> list[dict]:
     validate_policy(policy)
+    if approvals is None and any(
+        r["enabled"] and r["type"] in RULES for r in policy["rules"]
+    ):
+        raise InputError(
+            "approval_required",
+            "Approval policy requires an explicit repository identity and trusted store.",
+        )
+    assessments = {
+        (r["workflow"], r["job_id"]): r for r in (approvals or {}).get("results", [])
+    }
     old, new = index_jobs(base), index_jobs(head)
     context_jobs = {(c["workflow"], c["job_id"]) for c in changes["trigger_changes"]}
     unknown_jobs = {
@@ -23,13 +41,17 @@ def evaluate_policy(policy: dict, base: dict, head: dict, changes: dict) -> list
         matches = []
         if rule["enabled"]:
             for key, job in ordered_jobs:
-                matched, scope, reason = evaluate_rule(
-                    rule,
-                    old.get(key),
-                    job,
-                    key in context_jobs,
-                    key in unknown_jobs,
-                    policy["mode"] != "new_changes",
+                matched, scope, reason = (
+                    match(rule["type"], assessments.get(key))
+                    if rule["type"] in RULES
+                    else evaluate_rule(
+                        rule,
+                        old.get(key),
+                        job,
+                        key in context_jobs,
+                        key in unknown_jobs,
+                        policy["mode"] != "new_changes",
+                    )
                 )
                 if matched:
                     matches.append(

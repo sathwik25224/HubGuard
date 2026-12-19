@@ -38,5 +38,12 @@ def render_terminal(report: dict) -> str:
         lines.append(
             f"Diagnostic {diagnostic['code']}: {q(diagnostic['file'])}: {diagnostic['message']}"
         )
+    if "approval_review" in report:
+        for item in report["approval_review"]["results"]:
+            lines.append(
+                f"Approval {item['status']}: {q(item['workflow'])} job={q(item['job_id'])}; reasons={q(', '.join(item['reasons']))}; expires={q(item['expires_at'])}"
+            )
+            for change in item["changes"]:
+                lines.append(f"  {change['category']}: {change['reason']}")
     lines += ["Limitation: " + item for item in report["limitations"]]
     return "\n".join(lines) + "\n"

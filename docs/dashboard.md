@@ -64,3 +64,13 @@ Chrome sandbox could not initialize and the in-app browser URL policy rejected
 generated report at desktop width and about 390px before considering visual
 acceptance complete. Printing may omit collapsed details; JSON preserves the full
 structured results.
+
+## Approval-aware dashboard
+
+Schema 4.0 adds live-data approval counts, per-job state/reasons, reviewer label,
+reason, fingerprint, expiry warnings, declared write capabilities, context change
+digests and event/replacement history. Existing findings, policy and recommendation
+sections are preserved. Template data is autoescaped; no script or remote resource
+is introduced. The demo appends its actual asserted synthetic scenario results.
+Automated security checks do not replace the still-pending desktop/mobile visual
+review; no verified screenshot is available from this environment.

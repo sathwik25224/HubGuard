@@ -14,7 +14,7 @@ from .terminal_report import render_terminal
 
 
 def add_commands(subparsers):
-    for name in ("compare", "check"):
+    for name in ("compare", "check", "verify"):
         command = subparsers.add_parser(
             name,
             help="Compare repository states."
@@ -33,6 +33,13 @@ def add_commands(subparsers):
         command.add_argument(
             "--mode", choices=("new_changes", "full_repository", "audit")
         )
+        command.add_argument("--repo-id")
+        command.add_argument(
+            "--approvals", help="Explicit trusted external approval directory."
+        )
+        command.add_argument("--require-approvals", action="store_true")
+        command.add_argument("--record-observations", action="store_true")
+        command.add_argument("--warning-days", type=int, default=7)
         command.add_argument("--format", choices=("text", "json", "html"))
         destination = command.add_mutually_exclusive_group()
         destination.add_argument(
@@ -76,8 +83,14 @@ def run(args, parser):
         report = review(
             getattr(args, "base", None),
             args.head,
-            policy_path=args.policy,
+            policy_path=args.policy
+            or ("approval" if args.command == "verify" else None),
             mode=args.mode,
+            repository_id=args.repo_id,
+            approvals_path=args.approvals,
+            require_approvals=args.require_approvals or args.command == "verify",
+            record_observations=args.record_observations,
+            warning_days=args.warning_days,
         )
         renderers = {"json": render_review_json, "text": render_terminal}
         if args.out or args.format == "html":

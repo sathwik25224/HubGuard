@@ -1,0 +1,219 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "canonicalization_version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "algorithm": {
+      "enum": [
+        "sha256"
+      ]
+    },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+    },
+    "workflow": {
+      "type": "string",
+      "pattern": "^\\.github/workflows/[^/\\\\\\x00-\\x1f\\x7f]{1,240}\\.ya?ml$"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,127}$"
+    },
+    "permissions": {
+      "type": "object",
+      "maxProperties": 32,
+      "additionalProperties": {
+        "enum": [
+          "none",
+          "read",
+          "write",
+          "unknown"
+        ]
+      }
+    },
+    "permission_source": {
+      "enum": [
+        "job",
+        "workflow",
+        "default"
+      ]
+    },
+    "source_location": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "line": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "column": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "line",
+            "column"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "analysis_status": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "components": {
+      "type": "object",
+      "maxProperties": 14,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "kind": {
+            "enum": [
+              "action",
+              "script"
+            ]
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            ]
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            ]
+          },
+          "reference_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "input_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "index",
+          "kind",
+          "action",
+          "version",
+          "reference_digest",
+          "input_digest"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "unsupported_context",
+          "unknown_permissions"
+        ]
+      },
+      "maxItems": 10
+    },
+    "context_fingerprint": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "authentication": {
+      "type": "object",
+      "properties": {
+        "token_reference": {
+          "type": "boolean"
+        },
+        "secret_reference": {
+          "type": "boolean"
+        },
+        "oidc_requested": {
+          "type": "boolean"
+        },
+        "token_input_declared": {
+          "type": "boolean"
+        },
+        "credential_persistence_configured": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "token_reference",
+        "secret_reference",
+        "oidc_requested",
+        "token_input_declared",
+        "credential_persistence_configured"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "canonicalization_version",
+    "algorithm",
+    "repository_id",
+    "workflow",
+    "job_id",
+    "permissions",
+    "permission_source",
+    "source_location",
+    "analysis_status",
+    "components",
+    "steps",
+    "issues",
+    "context_fingerprint",
+    "authentication"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

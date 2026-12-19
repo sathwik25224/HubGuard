@@ -55,7 +55,15 @@
             "new_job_sensitive",
             "mutable_action",
             "restrict_scope",
-            "existing_findings"
+            "existing_findings",
+            "require_sensitive_job_approval",
+            "require_reapproval_on_context_change",
+            "require_reapproval_on_permission_change",
+            "reject_expired_approval",
+            "reject_revoked_approval",
+            "require_review_on_action_change",
+            "require_review_on_environment_change",
+            "require_review_on_script_change"
           ]
         },
         "enabled": {

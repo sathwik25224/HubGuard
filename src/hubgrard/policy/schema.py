@@ -58,9 +58,18 @@ def decode_bounded(raw: bytes, max_bytes: int = 65536, max_depth: int = 16) -> A
         ) from None
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=8)
 def validator(name: str) -> Draft202012Validator:
-    if name not in {"policy_schema.json", "snapshot_schema.json", "review_schema.json"}:
+    if name not in {
+        "policy_schema.json",
+        "snapshot_schema.json",
+        "review_schema.json",
+        "context_schema.json",
+        "security_snapshot_schema.json",
+        "approval_schema.json",
+        "approval_transaction_schema.json",
+        "approval_review_schema.json",
+    }:
         raise InputError("invalid_schema", "Unsupported schema.")
     schema = json.loads(files("hubgrard.data").joinpath(name).read_text())
     Draft202012Validator.check_schema(schema)

@@ -105,3 +105,21 @@ override another rule's block. Final decisions and exit codes are deterministic.
 
 A PASS covers only this static review and the selected policy; it is not approval,
 authenticated evidence or a complete security guarantee.
+
+## Approval extensions
+
+Day 4 adds eight optional types: `require_sensitive_job_approval`,
+`require_reapproval_on_context_change`, `require_reapproval_on_permission_change`,
+`reject_expired_approval`, `reject_revoked_approval`, `require_review_on_action_change`,
+`require_review_on_environment_change` and `require_review_on_script_change`.
+Existing mandatory fields (`id`, `name`, `type`, `enabled`, `severity`, `action`)
+remain required. These rules have no scope/trigger selector. Unknown types still
+fail validation. The packaged `approval` profile and `policies/approval.json`
+combine approval review rules with a full-repository `deny_write_all` block.
+
+Approval states are evaluated independently of ordinary BASE/HEAD deltas. Existing
+rules are never removed or suppressed because an approval is valid. Enforcement
+requires an explicitly selected approval policy, `--require-approvals`, or `verify`;
+monitoring alone only adds assessment data. All enabled approval rules require an
+explicit repository identity and validated external store. Incomplete context or
+malformed history prevents a successful decision, including audit mode.

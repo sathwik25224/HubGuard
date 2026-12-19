@@ -44,6 +44,15 @@ never interpret an incomplete audit as success. Empty snapshots remain explicit
 with `source_status: no_workflows` and zero jobs. Enforce the presence of expected
 workflows separately in trusted CI orchestration if required.
 
-This process makes no claim of authenticated approval. Changing a report cannot
-be prevented by this local tool. Approval persistence, context binding, expiry
-and re-approval belong to Day 4.
+For context-bound approval enforcement, provide a separately controlled approval
+store outside both snapshots, and add `--repo-id owner/repo --approvals
+/trusted/approvals --policy approval`. Default comparison is read-only; do not
+add `--record-observations` unless the trusted orchestration explicitly allows
+journal writes. The local store must satisfy the same owner/mode/POSIX requirements
+as a workstation store. Real CI deployment has not been verified here.
+
+This process makes no claim of authenticated reviewer identity. Approval creation,
+expiry, revocation and reapproval are local operations documented in
+[approval-model.md](approval-model.md). Someone controlling the unsigned store or
+reports can rewrite them. Policy and scanner provisioning remain independent of
+HEAD; approval validity never overrides a mandatory blocking rule.

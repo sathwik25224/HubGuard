@@ -1,0 +1,9 @@
+# Only comments, mapping order and non-scalar formatting changed.
+permissions: { contents: write }
+name: Synthetic release
+on: push
+jobs:
+  release:
+    steps: [{uses: actions/checkout@v4}]
+    environment: demonstration
+    runs-on: ubuntu-latest

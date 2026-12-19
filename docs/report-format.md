@@ -202,3 +202,25 @@ changes; findings remain UNVERIFIED. `rules_evaluated` is then zero, not a claim
 that rules passed. The INCOMPLETE decision outranks all findings. Report I/O
 failures use exit 2 and fixed stderr messages; a complete report written elsewhere
 does not make an unsuccessful output operation successful.
+
+## Day 4 security snapshots and approval-aware reviews
+
+The security snapshot envelope is schema `1.0`, report type `security_snapshot`,
+with explicit repository identity, UTC creation time, completeness, the existing
+normalized analysis snapshot, and safe per-job contexts. It differs from Day 3's
+internal snapshot type. Packaged `security_snapshot_schema.json` and
+`context_schema.json` are closed contracts, with additional cross-binding checks.
+Imported snapshots are bounded to 16 MiB/depth 40 and never trusted as approvals.
+
+Ordinary comparison/check reports remain schema `3.0`. Explicit approval monitoring
+produces schema `4.0`, adding `approval_review`: evaluation time, repository ID,
+state counts, per-job reasons/expiry/remaining seconds, safe drift metadata and
+bound journal history. Invalid approval data makes the overall decision incomplete.
+The approval record and journal have independent version `1.0` schemas. There is
+no silent schema migration. Source lines are evidence, not fingerprint input.
+
+Raw scripts, environment values, sensitive action inputs and confidential
+expressions are not included. Action metadata is bounded and classified; unknown
+references expose digests only. Explicit reviewer reasons are retained as supplied
+printable text and must not contain credentials. Reports are unsigned untrusted
+artifacts, not attestations of identity or runtime access.

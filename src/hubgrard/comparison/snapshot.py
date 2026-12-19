@@ -22,6 +22,8 @@ class Snapshot:
         default_factory=dict, repr=False
     )
 
+    security_contexts: list[dict] = field(default_factory=list, repr=False)
+
     def to_dict(self) -> dict:
         validate_snapshot(self.data)
         return self.data
@@ -65,7 +67,7 @@ def decode_snapshot(raw: bytes) -> dict:
     return data
 
 
-def build_snapshot(path: str) -> Snapshot:
+def build_snapshot(path: str, *, repository_id: str | None = None) -> Snapshot:
     discovery = discover(path)
     advice = advise(path, no_ai=True, discovery=discovery)
     result = Snapshot(
@@ -169,6 +171,18 @@ def build_snapshot(path: str) -> Snapshot:
                     "limitations": job["limitations"],
                 }
             )
+            if repository_id is not None:
+                from ..context.extractor import extract
+
+                result.security_contexts.append(
+                    extract(
+                        root,
+                        body,
+                        repository_id=repository_id,
+                        workflow=file.file,
+                        job=normalized["jobs"][-1],
+                    )
+                )
         result.data["workflows"].append(normalized)
     result.data = json.loads(json.dumps(result.data))
     validate_snapshot(result.data)

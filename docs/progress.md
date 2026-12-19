@@ -700,3 +700,163 @@ Earlier no-publication statements describe the implementation stage. Generated
 reports, audit evidence, caches and virtual environments remain local and ignored.
 Desktop/mobile visual verification remains pending, as documented above; publishing
 this implementation does not mark that acceptance check complete.
+
+## Day 4 — Context-bound approvals and release preparation
+
+Implementation date: **2026-12-19 (Asia/Kolkata)**. Version **1.0.0rc1**, prepared
+locally for owner review. The starting tree was clean at
+`6a3344f547a5ffecb54dd9bab905b926095d755a`. A 143-file checkpoint is retained at
+`work/day4/before.zip`. Baseline: **349 passed, 0 failed, 0 skipped**. Existing
+scanner/parser/permission/advice/comparison/policy/report boundaries were reviewed;
+no blocking prerequisite defect was found. Prior browser visual acceptance and
+live optional AI generation remain unverified. No license was present or selected.
+No Git commit, push, release, deployment or account change is part of Day 4.
+
+### Implemented and design decisions
+
+- Typed canonicalization and domain-separated SHA-256 component fingerprints,
+  bound to explicit repository/workflow/job identity. Comments/map formatting and
+  supported equivalent scalar syntax normalize; types, scripts and order remain.
+- Safe security snapshots, authentication-reference classifications and component
+  drift explanations. Unknown fields/defaults/shapes fail closed for approval.
+  Raw scripts, environment/input values and expressions remain out of records.
+- External private POSIX journal with bounded closed JSON, duplicate-key rejection,
+  no-follow paths, target ancestry checks, directory locks, atomic exclusive
+  publication, fsync and no in-place record replacement.
+- Explicit preview/confirm approval, fresh-target verification, UUIDs, reasons,
+  reviewer labels, UTC expiry/warnings, revocation, linked reapproval and retained
+  history. Read-only assessments; observation persistence requires an explicit flag.
+- All requested validity states, multiple reasons and eight optional policy rule
+  types in the existing engine. Mandatory blocks remain independent of approval.
+  Both BASE and HEAD context incompleteness prevent false resolution claims.
+- Snapshot/approval/verification/doctor/demo CLI commands, approval-aware schema 4.0,
+  existing-dashboard extensions and an isolated asserted synthetic demonstration.
+  Ordinary scan/advice/review contracts remain compatible except version metadata.
+- Professional README, security/contribution/changelog documents, architecture,
+  approval/fingerprint/installation/CLI/demo/performance documentation and expanded
+  threat-model/report/policy/dashboard documentation.
+
+The implementation deliberately consolidates expiration/revocation/history logic
+into cohesive existing packages instead of adding placeholder files for every
+suggested filename. Schemas live in packaged `src/hubgrard/data/` so installed
+commands work outside the checkout. No separate schema copies or second policy
+engine were introduced. The explicit `approve --target` requirement ensures a
+fresh scan and known filesystem boundary before trusting a portable snapshot.
+
+### Verification and actual results
+
+The complete regression/coverage run passed **466 tests, 0 failed, 0 errors,
+0 skipped**: 117 additional tests over the 349-test baseline. It used Python
+**3.12.12** on Linux x86_64. Combined statement/branch coverage is **95% overall**
+and **93% across the new context/approval/drift/approval-report core** (rounded
+coverage.py output). Exact numerators and per-file details are in
+`outputs/day4/coverage.json` and `core-coverage.txt`; coverage is not a security proof.
+
+Security tests cover context equivalence/change, explicit inheritance, malformed
+snapshot bindings, expiration boundaries, revocation/replacement/history,
+conflicting/unlinked records, future timestamps, read-only observations,
+symlinks/FIFOs/hardlinks/traversal/modes/locks, bounded JSON, failed atomic
+publication, target output refusal, credential sentinels and HTML escaping.
+Unknown BASE context now keeps old findings UNVERIFIED. Real approval stores and
+untrusted workflow execution are never used by tests or the demo.
+
+Ruff E4/E7/E9/F/I/UP/B checks pass. Ruff format checks cover changed Python files;
+legacy formatting outside the change is not rewritten. Bandit review found three
+false positives on boolean authentication-presence metadata; narrow B105 comments
+explain these non-credential fields. Initial findings are retained separately.
+Source secret-pattern scanning found **zero candidates across 200 maintained
+files** at that checkpoint. No unintended legacy branding was found. These scans
+do not establish that all credentials or vulnerabilities are absent; full Git
+history and external credentials were not inspected. Mypy was not installed/run.
+
+The approved OSV query checked **19 locked third-party packages**, with **0 advisory
+matches** and no pagination. Only public package names/versions were sent. Added
+**coverage 7.10.6** as a pinned development tool; no runtime dependency changed.
+All **18 previous third-party lock records**, including URLs/hashes, are unchanged.
+An initial offline lock attempt lacked required registry metadata; approved PyPI
+metadata retrieval resolved it. No failing attempt was counted as a success.
+
+Clean source and wheel installations, isolated imports, 13 help entry points and
+packaged demos were verified outside the source directory. Four Day 1 scan cases,
+six Day 2 advice cases and nine Day 3 comparison scenarios match the installed
+Day 3 release after normalizing scanner-version metadata. All **39 existing and
+new synthetic target files** retain their bytes and modification times. Package
+schemas, policies, catalogs, templates, CSS and demonstration resources are checked.
+
+The first source archive check found a nested historical `.env.example` from
+`work/`: the new ignore exception was too broad. No package was published. The
+exception was anchored to the repository root, and an explicit sdist inclusion
+list now excludes work/output/environment/cache artifacts. Rebuilt archive checks
+and clean installation checks pass. Initial archive and failure evidence remain
+local for audit. The build tool's generic in-source cache warning is checked
+against archive contents rather than dismissed.
+
+The instrumented 10/50/100-workflow measurements are in
+[performance.md](performance.md). At 100 workflows: scan **0.504 s**, compare
+**9.299 s**, snapshot **3.663 s**, verification **7.589 s**, HTML **4.192 s** with
+tracemalloc enabled; largest traced Python allocation peak **11.16 MiB**. These are
+single local samples with warm imports, not latency guarantees or RSS measurements.
+
+### Reproduction
+
+From the trusted project root:
+
+```bash
+uv sync --locked --group build --python 3.12
+source .venv/bin/activate
+coverage run --branch --source=src/hubgrard -m pytest -q
+coverage report
+hubgrard --help
+hubgrard snapshot --help
+hubgrard approve --help
+hubgrard verify --help
+hubgrard doctor
+hubgrard scan tests/fixtures/broad --format json
+hubgrard advise tests/fixtures/checkout_only --no-ai --patch-preview
+hubgrard policy validate policies/approval.json
+hubgrard demo --out outputs/new-day4-demo
+uv build --no-build-isolation --out-dir dist
+```
+
+The exact final regression invocation was:
+
+```bash
+.venv/bin/coverage run --branch --source=src/hubgrard -m pytest -q --junitxml=outputs/day4/final-tests.xml
+work/review-tools/bin/ruff check --select E4,E7,E9,F,I,UP,B src tests
+work/review-tools/bin/bandit -q -r src -f json -o outputs/day4/bandit.json
+```
+
+The real demo verifies `VALID` with zero context changes for cosmetic edits,
+`CONTEXT_CHANGED / REVIEW_REQUIRED` with exactly one additional action and zero
+permission increases, `PERMISSION_CHANGED / BLOCKED` for broad declarations, and
+`EXPIRED / REVIEW_REQUIRED` at the controlled expiry boundary. Approvals are
+clearly labeled simulated. Output goes to explicit separate directories; existing
+reports are never overwritten. See `outputs/day4/completion-report.md` for the final
+artifact locations, file inventory and installation/quality evidence.
+
+### Readiness and remaining work
+
+**READY WITH DOCUMENTED LIMITATIONS** as a local MVP release candidate for owner
+review, not an assertion of production readiness or an already published release.
+No known critical implementation defect remains after the executed tests/review.
+Independent human security review is recommended before relying on approval gates.
+
+Before a public open-source release, the owner must choose a license and disclosure
+channel and complete desktop/mobile visual acceptance. Browser restrictions were
+not bypassed, and no screenshot or visual pass is claimed. Optional live Ollama
+generation, non-Linux/network-filesystem behavior, hostile filesystem concurrency,
+large approval-store performance and deployment in real CI remain unverified.
+No authenticated reviewer identity, record signing, central service, GitHub App,
+external action resolution or referenced-script content tracking is implemented.
+These are future work, not hidden gaps in runtime-access guarantees.
+
+### Day 4 GitHub source update — 2026-12-19
+
+After local implementation and verification, the owner separately requested an
+update to the existing `sathwik25224/HubGuard` GitHub repository. This source update
+includes the Day 4 implementation, tests, synthetic examples and documentation on
+`main`. The regression result is **466 passed, 0 failed, 0 skipped**; the subsequent
+render checks passed all **25 tests**. Local reports, build artifacts, environments
+and approval records are excluded. This authorization covers the source update;
+no packaged release, PyPI upload or deployment is included. The readiness limits
+above still apply.

@@ -1,0 +1,9 @@
+name: Synthetic release
+on: push
+permissions: write-all
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: demonstration
+    steps:
+      - uses: actions/checkout@v4
