@@ -29,7 +29,9 @@ uncertain in the separate evidence analysis.
 When `needs` is present, the dependency component includes the entire workflow job
 graph conservatively. This covers transitive declared dependencies but can
 invalidate approval after an unrelated sibling change. External reusable contents
-and repository script files are not resolved. The source declaration and selected
+and repository script files are not resolved by default. Opt-in
+[dependency tracking](dependencies.md) adds bounded local file evidence as a
+separate versioned component. The source declaration and selected
 scope mapping both participate in permission binding.
 
 Exported context contains component digests, repository/workflow/job identity,

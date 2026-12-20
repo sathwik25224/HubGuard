@@ -1,0 +1,8 @@
+<section id="dependencies"><h2>Local dependency evidence</h2>
+<p>These paths describe possible dependencies, not proof of execution. External code and dynamic references remain outside this static evidence.</p>
+{% for change in report.dependency_review.changes %}
+<details><summary>{{ change.change_type }} · {{ change.workflow }} / {{ change.job_id }} · {{ change.path or 'Unresolved reference' }}</summary>
+<div class="detail"><p>Path: {{ change.explanatory_path|join(' → ') }}</p><p>Other shortest paths: {{ change.other_shortest_paths }}</p><p>Affected declared capabilities: {{ change.affected_permissions|join(', ') or 'None' }}</p></div></details>
+{% endfor %}
+{% for manifest in report.dependency_review.head %}{% if manifest.issues %}<p>{{ manifest.workflow }} / {{ manifest.job_id }}: {{ manifest.issues|join(', ') }}</p>{% endif %}{% endfor %}
+</section>

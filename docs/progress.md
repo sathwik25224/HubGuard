@@ -860,3 +860,74 @@ render checks passed all **25 tests**. Local reports, build artifacts, environme
 and approval records are excluded. This authorization covers the source update;
 no packaged release, PyPI upload or deployment is included. The readiness limits
 above still apply.
+
+## Local dependency tracking — 2026-12-20
+
+Implemented the approved feature request in the existing project, without commits,
+pushes, releases, deployment or account changes. The starting worktree was clean.
+The dependency graph is opt-in and keeps the existing permission engine, trusted
+policy precedence, external approval journal and report renderers.
+
+The first focused baseline passed **60 tests**. A new imported-helper regression
+failed because comparison did not yet accept dependency tracking, then passed with
+the implementation. The final suite passed **518 tests: 0 failures, 0 errors,
+0 skipped**, including **52 dependency tests**. Intermediate failures caught report
+schema dispatch, aliased dynamic imports, relative-import semantics and shell
+working-directory propagation; these were fixed and the full suite rerun.
+
+The final verified commands were:
+
+```bash
+.venv/bin/coverage run --branch --data-file=outputs/dependencies/coverage-data --source=src/hubgrard/dependencies -m pytest -q --junitxml=outputs/dependencies/tests-verified.xml
+work/review-tools/bin/ruff check --select E4,E7,E9,F,I,UP,B src tests
+work/review-tools/bin/bandit -q -r src -f json -o outputs/dependencies/bandit-final.json
+.venv/bin/hubgrard compare examples/deps/base examples/deps/head --track-dependencies --format json
+.venv/bin/python work/dependencies/verify_install.py
+```
+
+Lint passed; all **20 changed Python files** passed formatting checks. Bandit
+reported **0 findings and 0 errors**; its existing suppression-comment warnings
+were retained in the local log. Statement/branch coverage for the new dependency
+package is **83%**, not a claim of exhaustive coverage. No type checker is configured
+in this project, so no separate type-check pass is claimed.
+
+The installed CLI demo returned **exit 1**, `REVIEW_REQUIRED`, **zero permission
+increases** and one modified helper. The explanatory path is
+`.github/workflows/release.yml#release → scripts/deploy.py → scripts/release_utils.py`,
+affecting declared `contents: write`. Isolated simulated baseline approvals became
+`CONTEXT_CHANGED` after the helper change. The unrelated README case retained
+`VALID`; tests also checked that comparison left the approval journal unchanged.
+
+Clean wheel and source installations passed offline outside the source directory.
+The wheel's source/resources matched the trusted project, including the new schema
+and HTML template; the sdist contained the guide, tests and synthetic examples and
+excluded work/output/environment artifacts. Both installs passed isolated imports,
+CLI help, deterministic JSON, HTML rendering and simulated approval invalidation.
+Four legacy scan cases and two legacy comparison cases matched the previous Day 4
+CLI in each install. **47 synthetic target files** retained their bytes and mtimes.
+Dependencies and `uv.lock` are unchanged; no network services were contacted.
+
+Design trade-off: a small conservative grammar makes unsupported references
+explicitly incomplete instead of interpreting general Python/shell semantics.
+The disk provider uses no-follow directory descriptors and shared bounds; the
+provider contract can support a later Git-blob adapter without changing graph
+consumers. Context `1.1` adds `file_dependencies`; existing untracked contexts and
+reports retain their formats. Tracking reports use `3.1`/`4.1`.
+
+See [dependencies.md](dependencies.md) for setup, policy requirements, limits,
+unsupported cases, exit behavior and rollback. Local evidence is under
+`outputs/dependencies/`; it is intentionally not versioned. Verification used
+synthetic fixtures, not live workflow execution or authenticated review. Broader
+Python/shell semantics, external package/action contents, Docker build context,
+non-Linux filesystems, hostile filesystem concurrency and browser visual acceptance
+remain unverified or unsupported. No skipped test is reported as passing.
+
+### Dependency feature GitHub source update — 2026-12-20
+
+After implementation and verification, the owner separately authorized publishing
+this feature to the existing `sathwik25224/HubGuard` repository on `main`. This
+source update includes 47 changed code, test, example and documentation files.
+The published package source/resources match the clean-install-tested wheel;
+verification remains **518 passed, 0 failed, 0 skipped**. Local reports, simulated
+approval records, environments and build products are excluded. No packaged
+release, deployment or external repository rename is included.

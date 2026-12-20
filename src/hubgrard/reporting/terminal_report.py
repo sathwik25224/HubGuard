@@ -45,5 +45,19 @@ def render_terminal(report: dict) -> str:
             )
             for change in item["changes"]:
                 lines.append(f"  {change['category']}: {change['reason']}")
+                for dependency in change.get("dependency_changes", []):
+                    lines.append(
+                        f"  Dependency {dependency['change_type']}: {q(dependency['path'])}; path={q(' -> '.join(dependency['explanatory_path']))}"
+                    )
+    if "dependency_review" in report:
+        for change in report["dependency_review"]["changes"]:
+            lines.append(
+                f"Dependency {change['change_type']}: {q(change['workflow'])} job={q(change['job_id'])} file={q(change['path'])}; path={q(' -> '.join(change['explanatory_path']))}; affected={q(', '.join(change['affected_permissions']))}; other_paths={change['other_shortest_paths']}"
+            )
+        for manifest in report["dependency_review"]["head"]:
+            for issue in manifest["issues"]:
+                lines.append(
+                    f"Dependency issue: {q(manifest['workflow'])} job={q(manifest['job_id'])}; {q(issue)}"
+                )
     lines += ["Limitation: " + item for item in report["limitations"]]
     return "\n".join(lines) + "\n"

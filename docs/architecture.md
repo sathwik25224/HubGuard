@@ -45,3 +45,16 @@ creation intentionally re-scans the target rather than trusting an imported file
 Schema checks are cached, but every imported record is validated. The bounded
 journal is replayed in full; it is intended for a small local MVP store, not a
 high-throughput central service. Performance evidence is in `docs/performance.md`.
+
+## Optional local dependency evidence
+
+`dependencies.provider` defines a read-only transport contract and descriptor-based
+disk adapter. A scan-scoped tracker shares byte/work budgets, creates per-job graphs
+and resolves only supported literals and bounded Python syntax. Manifests retain
+paths, edge metadata and digests, never file bodies. Snapshots attach a separate
+versioned component; approval comparison and policy precedence reuse the existing
+pipeline. See [dependency tracking](dependencies.md).
+
+Trade-off: a conservative, explicitly bounded grammar makes unsupported coverage
+incomplete instead of attempting broad shell/Python interpretation that could
+misidentify execution or weaken the existing read-only boundary.

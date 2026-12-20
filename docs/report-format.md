@@ -224,3 +224,14 @@ expressions are not included. Action metadata is bounded and classified; unknown
 references expose digests only. Explicit reviewer reasons are retained as supplied
 printable text and must not contain credentials. Reports are unsigned untrusted
 artifacts, not attestations of identity or runtime access.
+
+## Opt-in dependency evidence
+
+Tracked reviews use `3.1` (or `4.1` with approval monitoring), adding
+`dependency_review` with independent BASE/HEAD manifests and file changes.
+Manifests are `1.0`; tracked contexts are `1.1` with `dependency_manifest` and a
+`file_dependencies` component. Existing untracked formats remain unchanged.
+Changed files include an explanatory path, alternative shortest-path count and
+affected write scopes. Approval changes include `DEPENDENCY_CHANGED` and
+`dependency_changes`; missing previous coverage has a null previous digest.
+See [dependencies.md](dependencies.md) for limits and compatibility.

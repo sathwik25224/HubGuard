@@ -18,6 +18,7 @@
 {% for key, label in [('workflows_analyzed','Workflows analyzed'),('jobs_analyzed','Jobs analyzed'),('new_findings','New findings'),('resolved_findings','Resolved findings'),('permission_increases','Added / increased grants'),('permission_reductions','Reduced / removed grants'),('policy_violations','Policy matches'),('manual_reviews','Review matches')] %}<article class="metric"><span>{{ label }}</span><strong>{{ report.summary[key] }}</strong></article>{% endfor %}
 </section>
 {% include 'comparison.html' %}
+{% if report.dependency_review is defined %}{% include 'dependencies.html' %}{% endif %}
 {% include 'findings.html' %}
 {% if report.approval_review is defined %}{% include 'approvals.html' %}{% include 'context_changes.html' %}{% include 'approval_history.html' %}{% endif %}
 <section id="policy"><div class="section-title"><h2>Policy compliance</h2><span>{{ report.policy.mode }}</span></div><p>{{ report.policy.rules_evaluated }} rules evaluated · {{ report.policy.rules_passed }} passed · {{ report.policy.rules_violated }} violated · {{ report.policy.rules_requiring_review }} requiring review</p>

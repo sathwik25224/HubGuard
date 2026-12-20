@@ -32,6 +32,8 @@ def add_commands(subparsers):
     snapshot.add_argument("path")
     snapshot.add_argument("--repo-id", required=True)
     snapshot.add_argument("--out", required=True)
+    snapshot.add_argument("--track-dependencies", action="store_true")
+    snapshot.add_argument("--policy")
     info = subparsers.add_parser(
         "snapshot-info", help="Validate and inspect a security snapshot."
     )
@@ -161,7 +163,18 @@ def doctor(path=None, *, check_ai=False) -> dict:
 def run(args) -> int:
     try:
         if args.command == "snapshot":
-            data = security_snapshot(args.path, args.repo_id)
+            required = (
+                load_policy(args.policy, head=args.path).get(
+                    "require_dependency_tracking", False
+                )
+                if args.policy
+                else False
+            )
+            data = security_snapshot(
+                args.path,
+                args.repo_id,
+                track_dependencies=args.track_dependencies or required,
+            )
             write_reports({args.out: json_text(data)}, [args.path])
             print(
                 json_text(

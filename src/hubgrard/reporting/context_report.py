@@ -9,9 +9,13 @@ from ..models import InputError
 from ..policy.schema import decode_bounded, validate_document
 
 
-def security_snapshot(path: str, repository_id: str, *, clock=utc_now) -> dict:
+def security_snapshot(
+    path: str, repository_id: str, *, clock=utc_now, track_dependencies=False
+) -> dict:
     validate_repository_id(repository_id)
-    snapshot = build_snapshot(path, repository_id=repository_id)
+    snapshot = build_snapshot(
+        path, repository_id=repository_id, track_dependencies=track_dependencies
+    )
     return envelope(snapshot, repository_id, clock=clock)
 
 

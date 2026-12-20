@@ -13,6 +13,7 @@ CATEGORIES = {
     "authentication": "AUTHENTICATION_CONTEXT_CHANGED",
     "reusable": "REUSABLE_WORKFLOW_CHANGED",
     "dependencies": "JOB_DEPENDENCY_CHANGED",
+    "file_dependencies": "DEPENDENCY_CHANGED",
     "other": "OTHER_CONTEXT_CHANGED",
     "steps": "OTHER_CONTEXT_CHANGED",
     "inputs": "ACTION_INPUT_CHANGED",
@@ -28,8 +29,8 @@ def detect(before: dict, after: dict) -> list[dict]:
         return []
     changed = [
         key
-        for key in sorted(before["components"])
-        if before["components"][key] != after["components"][key]
+        for key in sorted(set(before["components"]) | set(after["components"]))
+        if before["components"].get(key) != after["components"].get(key)
     ]
     affected = sorted(
         scope
@@ -57,8 +58,8 @@ def detect(before: dict, after: dict) -> list[dict]:
                 if component == "actions"
                 else [],
                 "component": component,
-                "before_digest": before["components"][component],
-                "after_digest": after["components"][component],
+                "before_digest": before["components"].get(component),
+                "after_digest": after["components"].get(component),
                 "affected_permissions": affected,
                 "review_required": True,
                 "reason": "Reviewed configuration changed; reassess the affected declared capabilities.",
@@ -68,6 +69,12 @@ def detect(before: dict, after: dict) -> list[dict]:
 
     for component in changed:
         add(CATEGORIES[component], component)
+        if component == "file_dependencies":
+            from ..dependencies.manifest import differences
+
+            results[-1]["dependency_changes"] = differences(
+                before.get("dependency_manifest"), after.get("dependency_manifest")
+            )
     old = [s for s in before["steps"] if s["kind"] == "action"]
     new = [s for s in after["steps"] if s["kind"] == "action"]
 

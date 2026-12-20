@@ -17,6 +17,7 @@ def combined(context: dict) -> str:
         {
             key: value
             for key, value in context.items()
-            if key not in {"context_fingerprint", "source_location"}
+            if key
+            not in {"context_fingerprint", "source_location", "dependency_manifest"}
         },
     )

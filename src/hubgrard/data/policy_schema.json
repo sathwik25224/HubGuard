@@ -23,6 +23,9 @@
         "$ref": "#/$defs/Rule"
       },
       "maxItems": 50
+    },
+    "require_dependency_tracking": {
+      "type": "boolean"
     }
   },
   "required": [

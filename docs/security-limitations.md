@@ -40,3 +40,10 @@ Dependency advisory and secret-pattern scans are point-in-time checks, not proof
 of absence of vulnerabilities or credentials. Reviewer-entered reasons/labels
 are intentionally stored; never paste credentials into them. No license has
 been selected, so open-source release terms require the owner's decision.
+
+## Optional local dependency evidence
+
+[Dependency tracking](dependencies.md) can bind supported referenced local file
+bytes to approvals. It remains a bounded static approximation: unsupported syntax
+and failed requested reads are incomplete; external packages/actions and arbitrary
+runtime dispatch are not resolved. Dependency comments can require fresh review.

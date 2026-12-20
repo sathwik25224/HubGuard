@@ -1,0 +1,1 @@
+RELEASE_FORMAT = 2

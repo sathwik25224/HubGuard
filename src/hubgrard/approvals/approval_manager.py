@@ -29,7 +29,13 @@ def approve(
     clock=utc_now,
 ) -> dict:
     validate_security_snapshot(snapshot)
-    fresh = security_snapshot(target, snapshot["repository_id"], clock=clock)
+    policy = load_policy(policy_path or "approval", head=target)
+    tracked = policy.get("require_dependency_tracking", False) or any(
+        "dependency_manifest" in c for c in snapshot["contexts"]
+    )
+    fresh = security_snapshot(
+        target, snapshot["repository_id"], clock=clock, track_dependencies=tracked
+    )
     if (
         snapshot["analysis_status"] != "complete"
         or fresh["analysis_status"] != "complete"
@@ -60,7 +66,6 @@ def approve(
     context, now = current[0], clock()
     if parse_time(snapshot["created_at"]) > now:
         raise InputError("invalid_time", "Snapshot creation is in the future.")
-    policy = load_policy(policy_path or "approval", head=target)
     record = {
         "schema_version": "1.0",
         "approval_id": str(uuid4()),

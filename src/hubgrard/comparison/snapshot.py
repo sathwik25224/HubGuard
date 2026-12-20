@@ -23,6 +23,7 @@ class Snapshot:
     )
 
     security_contexts: list[dict] = field(default_factory=list, repr=False)
+    dependency_manifests: list[dict] = field(default_factory=list, repr=False)
 
     def to_dict(self) -> dict:
         validate_snapshot(self.data)
@@ -67,7 +68,24 @@ def decode_snapshot(raw: bytes) -> dict:
     return data
 
 
-def build_snapshot(path: str, *, repository_id: str | None = None) -> Snapshot:
+def build_snapshot(
+    path: str, *, repository_id: str | None = None, track_dependencies: bool = False
+) -> Snapshot:
+    if track_dependencies:
+        from ..dependencies.graph import Tracker
+        from ..dependencies.provider import DiskProvider
+
+        provider = DiskProvider(path)
+        try:
+            return _build_snapshot(
+                path, repository_id=repository_id, tracker=Tracker(provider)
+            )
+        finally:
+            provider.close()
+    return _build_snapshot(path, repository_id=repository_id)
+
+
+def _build_snapshot(path: str, *, repository_id=None, tracker=None) -> Snapshot:
     discovery = discover(path)
     advice = advise(path, no_ai=True, discovery=discovery)
     result = Snapshot(
@@ -171,6 +189,21 @@ def build_snapshot(path: str, *, repository_id: str | None = None) -> Snapshot:
                     "limitations": job["limitations"],
                 }
             )
+            manifest = None
+            if tracker is not None:
+                from ..dependencies.manifest import validate
+
+                manifest = tracker.build(
+                    file.file,
+                    job["job_id"],
+                    root,
+                    body,
+                    normalized["jobs"][-1]["permissions"],
+                )
+                validate(manifest)
+                result.dependency_manifests.append(manifest)
+                if manifest["analysis_status"] != "complete":
+                    result.data["analysis_status"] = "incomplete"
             if repository_id is not None:
                 from ..context.extractor import extract
 
@@ -183,6 +216,24 @@ def build_snapshot(path: str, *, repository_id: str | None = None) -> Snapshot:
                         job=normalized["jobs"][-1],
                     )
                 )
+                if manifest is not None:
+                    from ..context.fingerprint import combined
+
+                    secured = result.security_contexts[-1]
+                    secured.update(schema_version="1.1", dependency_manifest=manifest)
+                    if manifest["analysis_status"] != "complete":
+                        secured.update(
+                            analysis_status="incomplete",
+                            components={},
+                            steps=[],
+                            context_fingerprint=None,
+                        )
+                        secured["issues"] = sorted(
+                            set(secured["issues"] + ["incomplete_dependencies"])
+                        )
+                    elif secured["analysis_status"] == "complete":
+                        secured["components"]["file_dependencies"] = manifest["digest"]
+                        secured["context_fingerprint"] = combined(secured)
         result.data["workflows"].append(normalized)
     result.data = json.loads(json.dumps(result.data))
     validate_snapshot(result.data)

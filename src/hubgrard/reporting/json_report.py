@@ -9,7 +9,7 @@ def render_review_json(report: dict) -> str:
     validate_document(
         report,
         "approval_review_schema.json"
-        if report.get("schema_version") == "4.0"
+        if report.get("schema_version") in {"4.0", "4.1"}
         else "review_schema.json",
     )
     return (

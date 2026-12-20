@@ -22,13 +22,21 @@ it does not establish cloud access.
 | Version | `1.0.0rc1` — local MVP release candidate; no packaged release published |
 | Runtime | Python 3.12; Linux/POSIX filesystem protections |
 | Default operation | Offline, read-only analysis; no GitHub credentials |
-| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.0`, approval-aware review `4.0` |
+| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.0` / `4.0`; tracked dependencies `3.1` / `4.1` |
 | Release evidence | [Progress and verification](docs/progress.md#day-4--context-bound-approvals-and-release-preparation) |
 | License | No license selected; owner decision required before an open-source release |
 
 The Python package and command are `hubgrard`. The existing external
 [GitHub repository](https://github.com/sathwik25224/HubGuard) retains its identifier
 `HubGuard`; repository identifiers are not branding substitutions.
+
+## Local dependency tracking
+
+Opt in with `hubgrard compare BASE HEAD --track-dependencies --format json` to
+connect changed local scripts and imported helpers to affected job permissions.
+Snapshots and approvals can bind this evidence; a trusted policy can require it.
+See [dependency tracking](docs/dependencies.md) for supported syntax, the synthetic
+demo, limits and approval migration.
 
 ## Capabilities
 
@@ -252,7 +260,8 @@ raw scripts/environment/input values. Reviewer-entered reasons are retained; do
 not paste credentials into labels or reasons.
 
 Static analysis cannot establish runtime grants, external action behavior, changes
-behind mutable tags, changes inside unchanged referenced scripts, or cloud trust.
+behind mutable tags or cloud trust. Referenced local file changes are covered only
+when dependency tracking is enabled and the reference form is supported.
 Expressions are fingerprinted literally, not evaluated. Unknown context fields,
 unknown defaults and unsupported shapes cannot be approved. Dependency contexts
 are conservative and can require extra review. Digests are not encryption or

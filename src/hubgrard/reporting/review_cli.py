@@ -38,6 +38,7 @@ def add_commands(subparsers):
             "--approvals", help="Explicit trusted external approval directory."
         )
         command.add_argument("--require-approvals", action="store_true")
+        command.add_argument("--track-dependencies", action="store_true")
         command.add_argument("--record-observations", action="store_true")
         command.add_argument("--warning-days", type=int, default=7)
         command.add_argument("--format", choices=("text", "json", "html"))
@@ -91,6 +92,7 @@ def run(args, parser):
             require_approvals=args.require_approvals or args.command == "verify",
             record_observations=args.record_observations,
             warning_days=args.warning_days,
+            track_dependencies=args.track_dependencies,
         )
         renderers = {"json": render_review_json, "text": render_terminal}
         if args.out or args.format == "html":

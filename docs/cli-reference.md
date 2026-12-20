@@ -52,3 +52,10 @@ Policy exit codes: 0 pass/warnings, 1 block/review, 2 incomplete/invalid. Audit 
 turns policy concerns into warnings while retaining failure for invalid analysis.
 `demo` exits 0 only after assertions succeed. Snapshot-info exits 2 for an
 incomplete snapshot. Operational errors never expose raw parser exception text.
+
+## Local dependency coverage
+
+`snapshot`, `verify`, `compare` and `check` accept `--track-dependencies`.
+`snapshot` also accepts `--policy FILE` to honor a trusted policy requiring
+dependency coverage. See [dependencies.md](dependencies.md) for exact commands,
+coverage rules, context/report versions and exit behavior.

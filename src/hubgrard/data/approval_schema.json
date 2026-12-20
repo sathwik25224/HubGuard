@@ -40,7 +40,7 @@
     },
     "component_fingerprints": {
       "type": "object",
-      "maxProperties": 14,
+      "maxProperties": 15,
       "additionalProperties": {
         "type": "string",
         "pattern": "^[a-f0-9]{64}$"
@@ -61,7 +61,8 @@
       "properties": {
         "schema_version": {
           "enum": [
-            "1.0"
+            "1.0",
+            "1.1"
           ]
         },
         "canonicalization_version": {
@@ -138,7 +139,7 @@
         },
         "components": {
           "type": "object",
-          "maxProperties": 14,
+          "maxProperties": 15,
           "additionalProperties": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
@@ -210,7 +211,8 @@
           "items": {
             "enum": [
               "unsupported_context",
-              "unknown_permissions"
+              "unknown_permissions",
+              "incomplete_dependencies"
             ]
           },
           "maxItems": 10
@@ -253,6 +255,163 @@
             "token_input_declared",
             "credential_persistence_configured"
           ]
+        },
+        "dependency_manifest": {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "enum": [
+                "1.0"
+              ]
+            },
+            "workflow": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "job_id": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "root": {
+              "type": "string",
+              "maxLength": 1200
+            },
+            "analysis_status": {
+              "enum": [
+                "complete",
+                "incomplete"
+              ]
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "digest"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 500
+            },
+            "edges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "maxLength": 1200
+                  },
+                  "target": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 1024
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reference_type": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "source_location": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "column": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "column"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "status": {
+                    "enum": [
+                      "resolved",
+                      "external",
+                      "missing",
+                      "unresolved"
+                    ]
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "source",
+                  "target",
+                  "reference_type",
+                  "source_location",
+                  "status",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 2000
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "maxItems": 100
+            },
+            "affected_permissions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "maxItems": 32
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "schema_version",
+            "workflow",
+            "job_id",
+            "root",
+            "analysis_status",
+            "nodes",
+            "edges",
+            "issues",
+            "affected_permissions",
+            "digest"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
