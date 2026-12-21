@@ -30,10 +30,18 @@ def render_html(report: dict, *, generated_at: str | None = None) -> str:
     validate_document(
         report,
         "approval_review_schema.json"
-        if report.get("schema_version") in {"4.0", "4.1"}
+        if report.get("schema_version") in {"4.0", "4.1", "4.2"}
         else "review_schema.json",
     )
     data = _display(report)
+    from ..exposure.graph import build, validate
+    from ..exposure.viewmodel import project
+
+    exposure_data = report.get("exposure")
+    if exposure_data is None:
+        exposure_data = build(report["head"])
+    validate(exposure_data)
+    exposure = project(_display(exposure_data))
     jobs = index_jobs(data["base"]) | index_jobs(data["head"])
     groups = {
         name: [] for name in ("NEW", "RESOLVED", "UNCHANGED", "MODIFIED", "UNVERIFIED")
@@ -61,6 +69,36 @@ def render_html(report: dict, *, generated_at: str | None = None) -> str:
                 "action": highest([r["action"] for r in matches], ACTIONS),
             }
         )
+    return _render(
+        "dashboard.html",
+        report=data,
+        exposure=exposure,
+        groups=groups,
+        generated_at=_display(generated_at or "Not recorded · deterministic report"),
+        changes=[
+            c
+            for c in data["permission_changes"]
+            if c["change_type"] != "PERMISSION_UNCHANGED"
+        ],
+        improvements=[
+            c
+            for c in data["permission_changes"]
+            if c["change_type"] == "PERMISSION_REDUCED"
+            or c["change_type"] == "PERMISSION_REMOVED"
+            and c["previous_access"] in {"read", "write"}
+        ],
+    )
+
+
+def render_exposure(report: dict) -> str:
+    from ..exposure.graph import validate
+    from ..exposure.viewmodel import project
+
+    validate(report)
+    return _render("exposure_page.html", exposure=project(_display(report)))
+
+
+def _render(template: str, **context) -> str:
     css = (
         files("hubgrard.dashboard")
         .joinpath("static/styles.css")
@@ -76,26 +114,10 @@ def render_html(report: dict, *, generated_at: str | None = None) -> str:
     )
     # Only packaged, trusted CSS is marked as markup. Report data is always escaped.
     return (
-        environment.get_template("dashboard.html").render(
-            report=data,
+        environment.get_template(template).render(
+            **context,
             css=Markup(css),  # nosec B704
             css_hash=digest,
-            groups=groups,
-            generated_at=_display(
-                generated_at or "Not recorded · deterministic report"
-            ),
-            changes=[
-                c
-                for c in data["permission_changes"]
-                if c["change_type"] != "PERMISSION_UNCHANGED"
-            ],
-            improvements=[
-                c
-                for c in data["permission_changes"]
-                if c["change_type"] == "PERMISSION_REDUCED"
-                or c["change_type"] == "PERMISSION_REMOVED"
-                and c["previous_access"] in {"read", "write"}
-            ],
         )
         + "\n"
     )

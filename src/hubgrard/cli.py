@@ -227,7 +227,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     from .approval_cli import run as run_approval
 
     add_approval_commands(subparsers)
+    from .exposure.cli import add_command as add_exposure_command
+    from .exposure.cli import run as run_exposure
+
+    add_exposure_command(subparsers)
     args = parser.parse_args(argv)
+    if args.command == "exposure":
+        return run_exposure(args)
     if args.command in COMMANDS:
         return run_approval(args)
     if args.command in {"compare", "check", "policy", "verify"}:

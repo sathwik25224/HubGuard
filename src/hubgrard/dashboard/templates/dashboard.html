@@ -10,7 +10,7 @@
 <body>
 <a class="skip" href="#review">Skip to review</a>
 <header><div class="brand">Hubgrard <span>LOCAL SECURITY REVIEW</span></div><div class="meta">v{{ report.scanner_version }} · {{ generated_at }}</div></header>
-<nav aria-label="Report sections"><a href="#review">Overview</a><a href="#permissions">Permissions</a><a href="#findings">Findings</a><a href="#policy">Policy</a><a href="#recommendations">Recommendations</a>{% if report.approval_review is defined %}<a href="#approvals">Approvals</a><a href="#approval-history">History</a>{% endif %}<a href="#limitations">Limitations</a></nav>
+<nav aria-label="Report sections"><a href="#review">Overview</a><a href="#permissions">Permissions</a><a href="#findings">Findings</a><a href="#exposure">Exposure</a><a href="#policy">Policy</a><a href="#recommendations">Recommendations</a>{% if report.approval_review is defined %}<a href="#approvals">Approvals</a><a href="#approval-history">History</a>{% endif %}<a href="#limitations">Limitations</a></nav>
 <main id="review">
 <div class="title"><p class="eyebrow">GITHUB ACTIONS / PRE-MERGE ANALYSIS</p><h1>Security review</h1><p>{{ report.policy.name }} · {{ report.policy.mode }} · {{ report.comparison_kind|replace('_', ' ') }}</p></div>
 <section class="decision {{ report.decision|lower }}" aria-labelledby="decision-title"><div><p class="eyebrow">REVIEW DECISION</p><h2 id="decision-title">{{ report.decision|replace('_', ' ') }}</h2>{% for reason in report.decision_reasons %}<p>{{ reason }}</p>{% endfor %}</div><div class="decision-note"><strong>{{ report.analysis_status|upper }}</strong><p>Declared permissions only.<br>Runtime access remains unknown.</p><p>Enforcement: {{ 'enabled' if report.policy.enforced else 'disabled (audit)' }}</p></div></section>
@@ -18,6 +18,7 @@
 {% for key, label in [('workflows_analyzed','Workflows analyzed'),('jobs_analyzed','Jobs analyzed'),('new_findings','New findings'),('resolved_findings','Resolved findings'),('permission_increases','Added / increased grants'),('permission_reductions','Reduced / removed grants'),('policy_violations','Policy matches'),('manual_reviews','Review matches')] %}<article class="metric"><span>{{ label }}</span><strong>{{ report.summary[key] }}</strong></article>{% endfor %}
 </section>
 {% include 'comparison.html' %}
+{% include 'exposure.html' %}
 {% if report.dependency_review is defined %}{% include 'dependencies.html' %}{% endif %}
 {% include 'findings.html' %}
 {% if report.approval_review is defined %}{% include 'approvals.html' %}{% include 'context_changes.html' %}{% include 'approval_history.html' %}{% endif %}

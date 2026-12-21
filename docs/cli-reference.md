@@ -59,3 +59,17 @@ incomplete snapshot. Operational errors never expose raw parser exception text.
 `snapshot` also accepts `--policy FILE` to honor a trusted policy requiring
 dependency coverage. See [dependencies.md](dependencies.md) for exact commands,
 coverage rules, context/report versions and exit behavior.
+
+## Potential exposure
+
+```bash
+hubgrard exposure PATH --format json
+hubgrard exposure PATH --format html --output FILE
+hubgrard exposure PATH --workflow .github/workflows/ci.yml --job build
+hubgrard exposure PATH --track-dependencies
+```
+
+JSON is the default. Outputs use the existing protected writer. Filters are exact
+workflow-relative path and job ID matches; no match exits 2. Complete declaration
+analysis exits 0, incomplete/error/no-workflows exits 2. Compare HTML includes a
+linked exposure section automatically. See [the feature guide](exposure.md).

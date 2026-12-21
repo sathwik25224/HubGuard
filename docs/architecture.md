@@ -58,3 +58,12 @@ pipeline. See [dependency tracking](dependencies.md).
 Trade-off: a conservative, explicitly bounded grammar makes unsupported coverage
 incomplete instead of attempting broad shell/Python interpretation that could
 misidentify execution or weaken the existing read-only boundary.
+
+## Potential exposure projection
+
+`exposure.graph` builds a bounded typed graph from validated snapshots, with a
+private step inventory collected during existing parsing and optional dependency
+manifests. Serialized older snapshots use explicitly partial evidence. The same
+versioned model drives JSON and `exposure.viewmodel`'s bounded HTML projection.
+Shared job context is explicit; no edge asserts individual token use. See
+[exposure](exposure.md) for limits and compatibility.

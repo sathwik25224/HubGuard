@@ -931,3 +931,92 @@ The published package source/resources match the clean-install-tested wheel;
 verification remains **518 passed, 0 failed, 0 skipped**. Local reports, simulated
 approval records, environments and build products are excluded. No packaged
 release, deployment or external repository rename is included.
+
+## Potential permission exposure — 2026-12-21
+
+Implemented feature 02 locally from clean source revision `c6b89e3`, preserving
+existing scanner, policy and approval behavior. Added the `exposure` command,
+versioned six-scope catalog, typed job-scoped graph, bounded offline HTML view,
+comparison integration, synthetic examples and [feature guide](exposure.md).
+No commits, pushes, releases or account changes were made for this feature.
+
+Setup and demo commands (Python 3.12):
+
+```bash
+uv sync --locked --group build --python 3.12
+.venv/bin/hubgrard exposure examples/exposure/head --format json --output outputs/exposure/head.json
+.venv/bin/hubgrard exposure examples/exposure/head --format html --output outputs/exposure/head.html
+.venv/bin/hubgrard compare examples/exposure/base examples/exposure/head --out outputs/exposure/comparison --ci
+```
+
+The installed CLI exposure demo exited **0**: **2 jobs, 3 steps, 3 declared grants,
+3 potential resource nodes, 5 shared step/grant pairs and 0 observed records**.
+The comparison exited **1**, `REVIEW_REQUIRED`: **zero permission increases**, with
+one `UNCHANGED_GRANT_NEW_STEPS` row each for `contents` and `id-token` in `write_job`.
+The read-only job retained only `contents: read`. This is synthetic declaration
+evidence; no workflow, action, script or cloud token request was executed.
+
+Actual final verification:
+
+```bash
+.venv/bin/python -m pytest -q --junitxml=outputs/exposure/regression-final.xml
+work/review-tools/bin/ruff check --select E4,E7,E9,F,I,UP,B src tests
+work/review-tools/bin/bandit -q -r src -f json -o outputs/exposure/bandit.json
+.venv/bin/python work/exposure/verify_install.py
+git diff --check
+```
+
+The full suite passed **541 tests, 0 failed, 0 skipped**, including **23 exposure
+tests**. Lint and diff checks passed. Bandit reported **0 findings, 0 errors**;
+existing suppression-comment warnings remain visible in the command log. No type
+checker is configured, so no separate type-check pass is claimed. Tests verify
+HTML/JSON totals, native navigation structure, hostile labels, disconnected and
+cross-job graphs, repeated actions, truncation, unknown/empty permissions, removed
+grants, output safety, symlinks, oversized/duplicate-key inputs, limits and
+network-denying rendering. Intermediate tests exposed an unknown-default
+comparison bug, now fixed: wildcard unknowns produce unknown transitions rather
+than asserted permission reductions. Two fixture errors and a mistaken expectation
+about the pre-existing advice step limit were corrected, not skipped.
+
+Wheel and sdist were built and installed into separate clean environments, offline,
+using the existing locked/hash-pinned cached dependencies. Both passed isolated
+imports, CLI help, deterministic JSON, HTML, filters and the comparison demo.
+Packaged code/resources matched source; archives contained the new guide, tests,
+fixtures and templates and excluded work/output environments. Four legacy scan
+cases and three legacy comparison cases per install matched the prior package;
+comparison equality excludes only the intentional new exposure field and report
+version. All **49 synthetic target files** retained bytes and modification times.
+`pyproject.toml`, dependencies and `uv.lock` are unchanged; no new dependency audit
+was required by a dependency change, and no fresh vulnerability-scan result is
+claimed here.
+
+Official GitHub permission and OIDC documentation was checked for the catalog;
+the scanner and renderer remain independent of network services. New review
+formats are `3.2`/`4.2`, standalone exposure is `1.0`; older review formats remain
+accepted. Snapshot serialization and approval records require no migration.
+Design trade-off: retain complete step positions privately during existing parsing,
+while marking historical snapshot-only inventories partial, to preserve persisted
+snapshot and approval compatibility.
+
+Browser visual acceptance was attempted but the browser security policy rejected
+local `file:` URLs. Narrow/wide layouts, live browser keyboard behavior and browser
+network interception are **unverified**; no workaround was attempted. Automated
+checks establish native accessible markup, responsive CSS, no remote resource
+elements, restrictive CSP and zero attempted sockets during generation/rendering,
+not browser-level visual certification. Runtime evidence ingestion, cloud trust,
+external actions, non-Linux behavior and hostile filesystem concurrency remain
+unsupported or unverified as documented. Next steps are browser acceptance in an
+authorized local-file viewer and, separately, a versioned persisted step inventory
+if historical added-step comparisons become necessary. Rollback requires only
+reinstalling the prior trusted package; keep existing reports and approval history.
+
+### Exposure feature GitHub source update — 2026-12-21
+
+After implementation and verification, the owner separately authorized updating
+the existing `sathwik25224/HubGuard` repository on `main`. This source update
+contains 30 code, test, example and documentation files. Package source/resources
+still match the clean-install-tested wheel; verification remains **541 passed,
+0 failed, 0 skipped**. Local reports, environments, build products and approval
+records are excluded. Browser visual acceptance remains unverified as described
+above. This authorization covers a source update, not a packaged release,
+deployment or external repository rename.

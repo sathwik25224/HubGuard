@@ -235,3 +235,12 @@ Changed files include an explanatory path, alternative shortest-path count and
 affected write scopes. Approval changes include `DEPENDENCY_CHANGED` and
 `dependency_changes`; missing previous coverage has a null previous digest.
 See [dependencies.md](dependencies.md) for limits and compatibility.
+
+## Exposure formats (feature 02)
+
+New review output uses `3.2` / approval-aware `4.2`, adding the required `exposure`
+component. Standalone `hubgrard exposure` emits that identical component as schema
+`1.0`. Older review formats remain valid. Nodes, edges, jobs, declarations,
+capabilities, uncertainties, summary totals and comparison changes are structured;
+runtime evidence is explicitly absent. Policy outcomes and persisted snapshots
+are unchanged. See [exposure format and limits](exposure.md).

@@ -40,7 +40,7 @@ def test_expired_policy_modes(tmp_path, mode, decision):
     assert result["decision"] == decision
 
 
-def test_policy_enforcement_optional_and_old_schema_preserved(tmp_path):
+def test_policy_enforcement_optional_and_review_versions_distinct(tmp_path):
     root, _ = make_repo(tmp_path)
     original = review(str(root), str(root))
     monitored = review(
@@ -58,8 +58,8 @@ def test_policy_enforcement_optional_and_old_schema_preserved(tmp_path):
         require_approvals=True,
         clock=lambda: NOW,
     )
-    assert original["schema_version"] == "3.0"
-    assert monitored["schema_version"] == "4.0"
+    assert original["schema_version"] == "3.2"
+    assert monitored["schema_version"] == "4.2"
     assert monitored["decision"] == original["decision"]
     assert enforced["decision"] == "REVIEW_REQUIRED"
     assert not (tmp_path / "store").exists()

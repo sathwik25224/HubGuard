@@ -345,6 +345,13 @@ def review(
                 tracked_limit if item == prior_limit else item
                 for item in approval_review["limitations"]
             ]
+    from ..exposure.graph import build as build_exposure
+    from ..exposure.graph import compare as compare_exposure
+
+    exposure = build_exposure(head)
+    if base_path is not None:
+        compare_exposure(build_exposure(base), exposure)
+    report.update(schema_version="4.2" if monitoring else "3.2", exposure=exposure)
     validate_document(
         report, "approval_review_schema.json" if monitoring else "review_schema.json"
     )

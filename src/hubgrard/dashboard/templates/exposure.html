@@ -1,0 +1,33 @@
+<section id="exposure" aria-labelledby="exposure-heading">
+<h2 id="exposure-heading">Potential permission exposure</h2>
+<p>Declared job context, not measured activity. Sharing a job does not establish that an individual step used a permission. An unobserved operation is not necessarily impossible.</p>
+<p><strong>{{ exposure.runtime_evidence }}</strong> · {{ exposure.analysis_status }} · {{ exposure.source_status }}</p>
+<dl class="exposure-totals">{% for name, value in exposure.summary.items() %}<dt>{{ name|replace('_',' ') }}</dt><dd data-exposure-total="{{ name }}">{{ value }}</dd>{% endfor %}</dl>
+{% if exposure.comparison_status != 'not_requested' %}
+<h3>Exposure changes</h3><p>{{ exposure.comparison_status }} comparison. These descriptions do not change the policy decision.</p>
+<ul>{% for change in exposure.changes %}<li><strong>{{ change.change_type|replace('_',' ') }}</strong> · {% if change.job_anchor %}<a href="#{{ change.job_anchor }}">{{ change.workflow }} / {{ change.job_id }}</a>{% else %}{{ change.workflow }} / {{ change.job_id }} (job outside this view){% endif %} · {{ change.scope }}: {{ change.before_level or 'absent job' }} → {{ change.after_level or 'absent job' }} · {{ change.resource or 'No mapped resource' }} · {{ change.new_steps }} additional or replaced step declarations. {{ change.uncertainty }}</li>{% else %}<li>No verified exposure changes.</li>{% endfor %}</ul>
+{% if exposure.omitted_changes %}<p>{{ exposure.omitted_changes }} change rows omitted from HTML; full bounded changes are in JSON.</p>{% endif %}
+{% endif %}
+<nav aria-label="Select exposure job">{% for job in exposure.jobs %}<a href="#{{ job.id }}">{{ job.workflow }} / {{ job.job_id }}</a>{% endfor %}</nav>
+{% if exposure.omitted_jobs %}<p>{{ exposure.omitted_jobs }} jobs omitted from HTML. JSON retains all bounded evidence; use --workflow and --job with the exposure command to select a job.</p>{% endif %}
+{% for job in exposure.jobs %}
+<article id="{{ job.id }}" class="exposure-job" tabindex="-1">
+<details name="exposure-jobs"{% if exposure.jobs|length == 1 %} open{% endif %}><summary>{{ job.workflow }} / {{ job.job_id }} · {{ job.steps|length }} steps · {{ job.active_grants|length }} declared grants</summary>
+<div class="detail">
+<p>Declaration: <strong>{{ job.declaration }}</strong> · source: {{ job.permission_source }} · step inventory: {{ job.inventory_status }}.</p>
+{% if job.inventory_status != 'complete' %}<p>Step inventory is incomplete or unavailable in this snapshot. Evidence rows are not a complete sequence of executed steps.</p>{% endif %}
+<div class="exposure-diagram" role="group" aria-label="Potential exposure diagram">
+<div><strong>Workflow → job</strong><p>{{ job.workflow }}<br>{{ job.job_id }}</p></div>
+<div><strong>Shared declared context</strong><p>{{ job.steps|length }} step instances share this job context. Individual use is unknown.</p></div>
+<div><strong>Declared grants → potential resources</strong><ul>{% for grant in job.active_grants %}<li>{{ grant.scope }}: {{ grant.level }} → {{ grant.resource or 'Outside capability catalog' }}</li>{% else %}<li>No explicit read/write grants. Unknown defaults do not establish absent access.</li>{% endfor %}</ul></div>
+</div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Exposure evidence for {{ job.job_id }}">
+<table class="exposure-table"><caption>Potential access shared with steps in {{ job.job_id }}. Use browser Find to search labels.</caption><thead><tr><th scope="col">Job / step</th><th scope="col">Scope</th><th scope="col">Level</th><th scope="col">Potential resource</th><th scope="col">Evidence</th><th scope="col">Limitation</th><th scope="col">Observed</th></tr></thead>
+<tbody>{% for row in job.rows %}<tr><td>{{ job.job_id }}<br>{% if row.step %}{{ row.step.position or 'Evidence' }} · {{ row.step.label }}{% else %}Step inventory unavailable{% endif %}</td><td>{{ row.grant.scope }}</td><td>{{ row.grant.level }}</td><td>{{ row.grant.resource or 'None inferred' }}<br>{{ row.grant.capability }}</td><td>{{ row.grant.evidence_type }}<br>{% if row.grant.source_location %}{{ row.grant.source_location.file }}:{{ row.grant.source_location.line }}{% else %}No explicit declaration location{% endif %}</td><td>{{ row.grant.uncertainty }}</td><td>{{ job.observed }}</td></tr>{% endfor %}</tbody></table></div>
+{% if job.omitted_rows %}<p>{{ job.omitted_rows }} step/permission rows omitted from this HTML table; JSON retains the job's complete bounded steps, permissions and graph.</p>{% endif %}
+<details><summary>Known declaration restrictions</summary><ul>{% for text in job.known_restrictions %}<li>{{ text }}</li>{% else %}<li>No explicit none declarations recorded.</li>{% endfor %}</ul></details>
+<h4>Restrictions not verified</h4><ul>{% for text in job.unverified_restrictions %}<li>{{ text }}</li>{% endfor %}</ul>
+{% if job.dependencies %}<details><summary>{{ job.dependencies|length }} possible local dependencies</summary><ul>{% for dependency in job.dependencies %}<li>{{ dependency.path }} — dependency evidence, not measured execution or token use.</li>{% endfor %}</ul></details>{% endif %}
+</div></details></article>
+{% else %}<p>No analyzed jobs match this view. An empty view is not evidence of a clean scan.</p>{% endfor %}
+</section>

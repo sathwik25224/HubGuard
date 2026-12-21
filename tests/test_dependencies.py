@@ -750,7 +750,7 @@ def test_no_tracking_retains_previous_context(tmp_path):
 
     root = repo(tmp_path)
     result = review(None, str(root))
-    assert result["schema_version"] == "3.0"
+    assert result["schema_version"] == "3.2"
     assert "dependency_review" not in result
     before = security_snapshot(str(root), "demo/project")["contexts"][0]
     write(root, "scripts/release_utils.py", "VALUE = 42\n")

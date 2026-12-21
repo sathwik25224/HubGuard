@@ -24,6 +24,7 @@ class Snapshot:
 
     security_contexts: list[dict] = field(default_factory=list, repr=False)
     dependency_manifests: list[dict] = field(default_factory=list, repr=False)
+    exposure_steps: dict[tuple[str, str], dict] = field(default_factory=dict, repr=False)
 
     def to_dict(self) -> dict:
         validate_snapshot(self.data)
@@ -122,6 +123,9 @@ def _build_snapshot(path: str, *, repository_id=None, tracker=None) -> Snapshot:
         }
         for job in job_map.get(file.file, []):
             body = entries(entries(root["jobs"][1])[job["job_id"]][1])
+            from ..exposure.graph import collect_steps
+
+            result.exposure_steps[(file.file, job["job_id"])] = collect_steps(body)
             actions = []
             step_nodes = body.get("steps", (None, None))[1]
             if isinstance(step_nodes, SequenceNode):

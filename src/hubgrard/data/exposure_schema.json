@@ -1,0 +1,729 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "report_type": {
+      "enum": [
+        "exposure"
+      ]
+    },
+    "catalog_version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "analysis_status": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "source_status": {
+      "enum": [
+        "complete",
+        "incomplete",
+        "no_workflows"
+      ]
+    },
+    "runtime_evidence": {
+      "enum": [
+        "No runtime evidence"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^exposure-node-[a-f0-9]{64}$"
+          },
+          "kind": {
+            "enum": [
+              "workflow",
+              "job",
+              "context",
+              "step",
+              "permission",
+              "resource",
+              "dependency"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "workflow": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_location": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "column": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "file",
+                  "line",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_type": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "workflow",
+          "job_id",
+          "source_location",
+          "evidence_type",
+          "uncertainty"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 50000
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^exposure-edge-[a-f0-9]{64}$"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^exposure-node-[a-f0-9]{64}$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^exposure-node-[a-f0-9]{64}$"
+          },
+          "relationship": {
+            "enum": [
+              "contains_job",
+              "has_shared_context",
+              "contains_step",
+              "shares_declared_context",
+              "declares_permission",
+              "shared_declaration",
+              "potential_resource",
+              "possible_dependency"
+            ]
+          },
+          "source_location": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "column": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "file",
+                  "line",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_type": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target",
+          "relationship",
+          "source_location",
+          "evidence_type",
+          "uncertainty"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100000
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^exposure-node-[a-f0-9]{64}$"
+          },
+          "workflow": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "job_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "context_id": {
+            "type": "string",
+            "pattern": "^exposure-node-[a-f0-9]{64}$"
+          },
+          "declaration": {
+            "enum": [
+              "absent",
+              "mapping",
+              "empty",
+              "read-all",
+              "write-all",
+              "invalid"
+            ]
+          },
+          "permission_source": {
+            "enum": [
+              "job",
+              "workflow",
+              "default"
+            ]
+          },
+          "inventory_status": {
+            "enum": [
+              "complete",
+              "partial",
+              "unavailable"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^exposure-node-[a-f0-9]{64}$"
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "kind": {
+                  "enum": [
+                    "action",
+                    "script",
+                    "unknown",
+                    "evidence"
+                  ]
+                },
+                "signature": {
+                  "type": "string",
+                  "pattern": "^(step-signature|evidence-step)-[a-f0-9]{64}$"
+                },
+                "source_location": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "column": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "file",
+                        "line",
+                        "column"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidence_type": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "id",
+                "position",
+                "label",
+                "kind",
+                "signature",
+                "source_location",
+                "evidence_type",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "grants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^exposure-node-[a-f0-9]{64}$"
+                },
+                "scope": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "level": {
+                  "enum": [
+                    "read",
+                    "write",
+                    "none",
+                    "unknown"
+                  ]
+                },
+                "resource": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^exposure-node-[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "capability": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "source_location": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "column": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "file",
+                        "line",
+                        "column"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidence_type": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "id",
+                "scope",
+                "level",
+                "resource",
+                "resource_id",
+                "capability",
+                "source_location",
+                "evidence_type",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 32
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^exposure-node-[a-f0-9]{64}$"
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "id",
+                "path",
+                "digest"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 500
+          },
+          "known_restrictions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "maxItems": 32
+          },
+          "unverified_restrictions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "maxItems": 10
+          },
+          "observed": {
+            "enum": [
+              "No runtime evidence"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "workflow",
+          "job_id",
+          "context_id",
+          "declaration",
+          "permission_source",
+          "inventory_status",
+          "steps",
+          "grants",
+          "dependencies",
+          "known_restrictions",
+          "unverified_restrictions",
+          "observed"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "edges": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "declared_grants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "potential_resources": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unknown_permissions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "absent_permissions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "shared_step_grants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500000
+        },
+        "partial_inventories": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "observed_records": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "jobs",
+        "steps",
+        "nodes",
+        "edges",
+        "declared_grants",
+        "potential_resources",
+        "unknown_permissions",
+        "absent_permissions",
+        "shared_step_grants",
+        "partial_inventories",
+        "observed_records"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2048
+      },
+      "maxItems": 20
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "workflow": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "job_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "job_anchor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^exposure-node-[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "before_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "read",
+                  "write",
+                  "none",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "read",
+                  "write",
+                  "none",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "change_type": {
+            "enum": [
+              "NEW_POTENTIAL_ACCESS",
+              "REMOVED_OR_REDUCED_GRANT",
+              "UNCHANGED_GRANT_NEW_STEPS",
+              "UNKNOWN_TRANSITION"
+            ]
+          },
+          "new_steps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "evidence_type": {
+            "enum": [
+              "snapshot_comparison"
+            ]
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "workflow",
+          "job_id",
+          "job_anchor",
+          "scope",
+          "before_level",
+          "after_level",
+          "resource",
+          "change_type",
+          "new_steps",
+          "evidence_type",
+          "uncertainty"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 20000
+    },
+    "comparison_status": {
+      "enum": [
+        "not_requested",
+        "complete",
+        "incomplete"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_type",
+    "catalog_version",
+    "analysis_status",
+    "source_status",
+    "runtime_evidence",
+    "nodes",
+    "edges",
+    "jobs",
+    "summary",
+    "limitations",
+    "changes",
+    "comparison_status"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "checked_at": "2026-12-21",
+  "sources": [
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions",
+    "https://docs.github.com/en/actions/reference/security/oidc#workflow-permissions-for-the-requesting-the-oidc-token"
+  ],
+  "scopes": {
+    "contents": {"resource": "Repository contents and releases", "read": "Inspect repository content", "write": "Modify content or releases"},
+    "packages": {"resource": "GitHub Packages", "read": "Read packages", "write": "Publish packages"},
+    "issues": {"resource": "Repository issues", "read": "Read issues", "write": "Modify issues or comments"},
+    "pull-requests": {"resource": "Repository pull requests", "read": "Read pull requests", "write": "Modify pull request metadata"},
+    "deployments": {"resource": "Deployment records", "read": "Read deployment records", "write": "Create or update deployment records"},
+    "id-token": {"resource": "OIDC token request", "write": "Request an OIDC token; external trust is unknown, cloud access is not established"}
+  }
+}

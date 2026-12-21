@@ -22,7 +22,7 @@ it does not establish cloud access.
 | Version | `1.0.0rc1` — local MVP release candidate; no packaged release published |
 | Runtime | Python 3.12; Linux/POSIX filesystem protections |
 | Default operation | Offline, read-only analysis; no GitHub credentials |
-| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.0` / `4.0`; tracked dependencies `3.1` / `4.1` |
+| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.2` / `4.2` with exposure; standalone exposure `1.0` |
 | Release evidence | [Progress and verification](docs/progress.md#day-4--context-bound-approvals-and-release-preparation) |
 | License | No license selected; owner decision required before an open-source release |
 
@@ -37,6 +37,14 @@ connect changed local scripts and imported helpers to affected job permissions.
 Snapshots and approvals can bind this evidence; a trusted policy can require it.
 See [dependency tracking](docs/dependencies.md) for supported syntax, the synthetic
 demo, limits and approval migration.
+
+## Potential permission exposure
+
+Use `hubgrard exposure PATH --format html --output FILE` to explore which steps
+share each job's declared access. The offline view separates potential resources
+from runtime evidence and explains OIDC limitations. Comparison reports also show
+when added steps share unchanged grants. See the [exposure guide](docs/exposure.md)
+for the synthetic demo, filters, JSON format, bounds and compatibility.
 
 ## Capabilities
 

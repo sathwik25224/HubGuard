@@ -1,0 +1,12 @@
+on: push
+jobs:
+  read_job:
+    permissions: {contents: read}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+  write_job:
+    permissions: {contents: write, id-token: write}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
