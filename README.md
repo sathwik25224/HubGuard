@@ -22,7 +22,7 @@ it does not establish cloud access.
 | Version | `1.0.0rc1` — local MVP release candidate; no packaged release published |
 | Runtime | Python 3.12; Linux/POSIX filesystem protections |
 | Default operation | Offline, read-only analysis; no GitHub credentials |
-| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.2` / `4.2` with exposure; standalone exposure `1.0` |
+| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.2` / `4.2` with exposure; standalone exposure/history `1.0` |
 | Release evidence | [Progress and verification](docs/progress.md#day-4--context-bound-approvals-and-release-preparation) |
 | License | No license selected; owner decision required before an open-source release |
 
@@ -45,6 +45,14 @@ share each job's declared access. The offline view separates potential resources
 from runtime evidence and explains OIDC limitations. Comparison reports also show
 when added steps share unchanged grants. See the [exposure guide](docs/exposure.md)
 for the synthetic demo, filters, JSON format, bounds and compatibility.
+
+## Committed permission history
+
+Use `hubgrard history PATH --last 100 --ref HEAD --format json` to find the commits
+that added, increased or removed declared access. The offline first-parent timeline
+uses committed objects, preserves the working copy and labels shallow or failed
+comparisons as gaps. It evaluates history under today's trusted rules. See the
+[history guide](docs/history.md) for HTML output, filters and the synthetic demo.
 
 ## Capabilities
 

@@ -231,7 +231,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     from .exposure.cli import run as run_exposure
 
     add_exposure_command(subparsers)
+    from .history.cli import add_command as add_history_command
+    from .history.cli import run as run_history
+
+    add_history_command(subparsers)
     args = parser.parse_args(argv)
+    if args.command == "history":
+        return run_history(args)
     if args.command == "exposure":
         return run_exposure(args)
     if args.command in COMMANDS:

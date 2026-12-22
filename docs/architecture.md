@@ -67,3 +67,12 @@ manifests. Serialized older snapshots use explicitly partial evidence. The same
 versioned model drives JSON and `exposure.viewmodel`'s bounded HTML projection.
 Shared job context is explicit; no edge asserts individual token use. See
 [exposure](exposure.md) for limits and compatibility.
+
+## Committed history
+
+`history.reader` uses isolated trusted Git control metadata and bounded plumbing to
+read local objects. `BlobProvider` supplies committed files through the existing
+read-only contract. Snapshot construction accepts an explicitly supplied discovery
+result; ordinary disk scanning retains its defaults. A run-local sanitized cache
+and the existing comparison/policy functions drive `history.timeline`. Reports
+never imply continuity through gaps. See [history](history.md) for boundaries.

@@ -244,3 +244,12 @@ component. Standalone `hubgrard exposure` emits that identical component as sche
 capabilities, uncertainties, summary totals and comparison changes are structured;
 runtime evidence is explicitly absent. Policy outcomes and persisted snapshots
 are unchanged. See [exposure format and limits](exposure.md).
+
+## History format (feature 03)
+
+Standalone history uses schema `1.0`, report type `history`; existing report and
+snapshot versions are unchanged. Commit rows retain first-parent traversal order,
+full IDs, UTC timestamps, permission/dependency events, current policy outcomes
+and gaps. Open-grant summaries separate first observation from current-level
+evidence and report unknown coverage. The same model feeds JSON and bounded HTML.
+See [history format and limits](history.md).

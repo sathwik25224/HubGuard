@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-{{ css_hash }}'; img-src 'none'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Hubgrard · Permission history</title><style>{{ css }}</style></head>
+<body><a class="skip" href="#timeline">Skip to timeline</a><header><div class="brand">Hubgrard <span>LOCAL PERMISSION HISTORY</span></div></header>
+<main><h1>Permission history</h1><p>Retrospective evaluation under today's rules and trusted policy, not historical policy decisions. Declared permissions only; runtime access and author intent are unknown.</p>
+<p>{{ report.analysis_status }} · policy {{ report.policy.name }} · {{ report.policy.mode }} · exit {{ report.exit_code }}</p>
+<p>Resolved commit: <code>{{ report.resolved_ref }}</code></p><p>Boundary: {{ report.boundary.kind }}{% if report.boundary.baseline_commit_id %} · additional baseline <code>{{ report.boundary.baseline_commit_id }}</code>{% endif %}.</p>
+<dl class="exposure-totals">{% for name,value in report.summary.items() %}<dt>{{ name|replace('_',' ') }}</dt><dd data-history-total="{{ name }}">{{ value }}</dd>{% endfor %}</dl>
+<details><summary>Evidence and uncertainty</summary><ul>{% for text in report.limitations %}<li>{{ text }}</li>{% endfor %}</ul></details>
+<h2>Currently open declared grants</h2><p>Summary coverage: {{ report.open_grants_status }}. First observed is not necessarily introduced; unknown intervals break continuity.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Open grants"><table><caption>Known grants in the selected ref</caption><thead><tr><th scope="col">Workflow / job</th><th scope="col">Scope / level</th><th scope="col">First observed</th><th scope="col">Current level evidence</th></tr></thead><tbody>
+{% for grant in open_grants %}<tr><td>{{ grant.workflow }} / {{ grant.job_id }}</td><td>{{ grant.scope }}: {{ grant.level }}</td><td><code>{{ grant.first_observed_commit }}</code><br>{{ grant.first_observed_timestamp }}</td><td>{{ grant.level_origin|replace('_',' ') }}<br><code>{{ grant.level_since_commit }}</code><br>{{ grant.level_since_timestamp }}</td></tr>{% else %}<tr><td colspan="4">No known matching grants. Unknown coverage does not establish absent access.</td></tr>{% endfor %}</tbody></table></div>
+{% if omitted_grants %}<p>{{ omitted_grants }} open grants omitted; full bounded evidence is in JSON.</p>{% endif %}
+<section id="timeline"><h2>First-parent timeline</h2><p>Oldest to newest traversal order; UTC timestamps may be skewed. Merge differences are against the first parent, not necessarily the original branch commit.</p>
+{% if omitted_commits %}<p>{{ omitted_commits }} older commits omitted; full bounded timeline is in JSON.</p>{% endif %}
+<nav aria-label="Select history commit">{% for commit in commits %}<a href="#commit-{{ commit.commit_id }}">{{ commit.commit_id[:12] }}</a>{% endfor %}</nav>
+{% for commit in commits %}<article id="commit-{{ commit.commit_id }}" tabindex="-1"><details><summary>{{ commit.commit_id[:12] }} · {{ commit.timestamp }} · {{ commit.decision }} · {{ commit.events|length }} displayed events</summary><div class="detail">
+<p>Commit <code>{{ commit.commit_id }}</code><br>Parent <code>{{ commit.parent_id or 'Verified true root' }}</code> · {{ commit.parent_count }} parents · {{ commit.comparison_basis }}</p>
+{% if commit.gap %}<p><strong>Gap:</strong> {{ commit.gap }}</p>{% endif %}
+<ul>{% for reason in commit.reasons %}<li>{{ reason }}</li>{% endfor %}{% for diagnostic in commit.diagnostics %}<li>{{ diagnostic.code }}: {{ diagnostic.message }} · {{ diagnostic.file or '' }}</li>{% endfor %}</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Changes at {{ commit.commit_id[:12] }}"><table><caption>Declared permission differences</caption><thead><tr><th scope="col">Workflow / job</th><th scope="col">Scope</th><th scope="col">Before → after</th><th scope="col">Change / evidence</th></tr></thead><tbody>
+{% for event in commit.events %}<tr><td>{{ event.workflow }} / {{ event.job_id }}</td><td>{{ event.scope }}</td><td>{{ event.previous_access or 'absent job' }} → {{ event.current_access or 'absent job' }}</td><td>{{ event.change_type }}<br>{% if event.source_location %}{{ event.source_location.file }}:{{ event.source_location.line }}<br>{% endif %}{{ event.evidence }} {{ event.uncertainty }}</td></tr>{% else %}<tr><td colspan="4">{% if commit.gap %}No change claims across this gap.{% else %}No matching permission changes.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if commit.omitted_events %}<p>{{ commit.omitted_events }} events omitted; see JSON.</p>{% endif %}
+{% if commit.dependency_changes %}<h3>Local dependency changes</h3><ul>{% for change in commit.dependency_changes %}<li>{{ change.workflow }} / {{ change.job_id }} · {{ change.path }} · {{ change.change_type }} · {{ change.affected_permissions|join(', ') }}</li>{% endfor %}</ul>{% endif %}
+{% if commit.omitted_dependencies %}<p>{{ commit.omitted_dependencies }} dependency changes omitted; see JSON.</p>{% endif %}
+</div></details></article>{% endfor %}</section>
+</main><footer>Hubgrard · Local committed objects · No runtime evidence</footer></body></html>

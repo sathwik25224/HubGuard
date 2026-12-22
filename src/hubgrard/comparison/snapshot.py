@@ -24,7 +24,9 @@ class Snapshot:
 
     security_contexts: list[dict] = field(default_factory=list, repr=False)
     dependency_manifests: list[dict] = field(default_factory=list, repr=False)
-    exposure_steps: dict[tuple[str, str], dict] = field(default_factory=dict, repr=False)
+    exposure_steps: dict[tuple[str, str], dict] = field(
+        default_factory=dict, repr=False
+    )
 
     def to_dict(self) -> dict:
         validate_snapshot(self.data)
@@ -86,8 +88,10 @@ def build_snapshot(
     return _build_snapshot(path, repository_id=repository_id)
 
 
-def _build_snapshot(path: str, *, repository_id=None, tracker=None) -> Snapshot:
-    discovery = discover(path)
+def _build_snapshot(
+    path: str, *, repository_id=None, tracker=None, discovery=None
+) -> Snapshot:
+    discovery = discover(path) if discovery is None else discovery
     advice = advise(path, no_ai=True, discovery=discovery)
     result = Snapshot(
         {

@@ -73,3 +73,16 @@ JSON is the default. Outputs use the existing protected writer. Filters are exac
 workflow-relative path and job ID matches; no match exits 2. Complete declaration
 analysis exits 0, incomplete/error/no-workflows exits 2. Compare HTML includes a
 linked exposure section automatically. See [the feature guide](exposure.md).
+
+## Committed history
+
+```bash
+hubgrard history PATH --last 100 --ref HEAD --format json
+hubgrard history PATH --workflow .github/workflows/ci.yml --job build --scope contents
+hubgrard history PATH --track-dependencies --format html --output FILE
+```
+
+`--policy` selects current trusted rules, never historical target policy. The
+first-parent timeline preserves traversal order and reports missing boundaries.
+Exit 0 is complete/pass, 1 is an enforced review/block, 2 is incomplete/error.
+See [history](history.md) for ref syntax, filters, output protection and limits.

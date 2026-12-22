@@ -1,0 +1,905 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "report_type": {
+      "enum": [
+        "history"
+      ]
+    },
+    "scanner_version": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "parser_version": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "evaluation": {
+      "enum": [
+        "retrospective_current_rules"
+      ]
+    },
+    "resolved_ref": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "requested_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "order": {
+      "enum": [
+        "first_parent_oldest_to_newest"
+      ]
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "true_root",
+            "range_limit",
+            "shallow",
+            "missing_parent"
+          ]
+        },
+        "baseline_commit_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseline_timestamp": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "baseline_commit_id",
+        "baseline_timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "analysis_status": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "mode": {
+          "enum": [
+            "audit",
+            "new_changes",
+            "full_repository"
+          ]
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^history-policy-[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "name",
+        "mode",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "filters": {
+      "type": "object",
+      "properties": {
+        "workflow": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "job": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "workflow",
+        "job",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "commit_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "timestamp": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parent_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "comparison_basis": {
+            "enum": [
+              "first_parent",
+              "empty_tree"
+            ]
+          },
+          "analysis_status": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ]
+          },
+          "snapshot_status": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ]
+          },
+          "source_status": {
+            "enum": [
+              "complete",
+              "incomplete",
+              "no_workflows"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "PASS",
+              "PASS_WITH_WARNINGS",
+              "REVIEW_REQUIRED",
+              "BLOCKED",
+              "INCOMPLETE"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "maxItems": 10
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "workflow": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "job_id": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "scope": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "previous_access": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "read",
+                        "write",
+                        "none",
+                        "unknown"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "current_access": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "read",
+                        "write",
+                        "none",
+                        "unknown"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "change_type": {
+                  "enum": [
+                    "PERMISSION_ADDED",
+                    "PERMISSION_REMOVED",
+                    "PERMISSION_INCREASED",
+                    "PERMISSION_REDUCED",
+                    "PERMISSION_UNKNOWN",
+                    "UNKNOWN_TO_EXPLICIT_WRITE"
+                  ]
+                },
+                "commit_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40}$"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+                },
+                "parent_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{40}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source_commit_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{40}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source_location": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "column": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        }
+                      },
+                      "required": [
+                        "file",
+                        "line",
+                        "column"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "workflow",
+                "job_id",
+                "scope",
+                "previous_access",
+                "current_access",
+                "change_type",
+                "commit_id",
+                "timestamp",
+                "parent_id",
+                "source_commit_id",
+                "source_location",
+                "evidence",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20000
+          },
+          "dependency_changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "workflow": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "job_id": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "path": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 1024
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "change_type": {
+                  "enum": [
+                    "added",
+                    "removed",
+                    "modified",
+                    "unresolved_transition"
+                  ]
+                },
+                "before_digest": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "after_digest": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "explanatory_path": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 1200
+                  },
+                  "maxItems": 502
+                },
+                "other_shortest_paths": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "affected_permissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "maxItems": 32
+                },
+                "commit_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40}$"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+                },
+                "parent_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{40}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "workflow",
+                "job_id",
+                "path",
+                "change_type",
+                "before_digest",
+                "after_digest",
+                "explanatory_path",
+                "other_shortest_paths",
+                "affected_permissions",
+                "commit_id",
+                "timestamp",
+                "parent_id",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20000
+          },
+          "policy_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "rule_name": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "workflow": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\.github/workflows/[^/]+\\.ya?ml$",
+                      "maxLength": 300
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "job_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,127}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scope": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "PASSED",
+                    "VIOLATED",
+                    "DISABLED"
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    "CRITICAL",
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW",
+                    "INFORMATIONAL"
+                  ]
+                },
+                "action": {
+                  "enum": [
+                    "ALLOW",
+                    "WARN",
+                    "REVIEW",
+                    "BLOCK"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "rule_id",
+                "rule_name",
+                "workflow",
+                "job_id",
+                "scope",
+                "status",
+                "severity",
+                "action",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 10000
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "message": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "file": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "job_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scope": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source_location": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "line": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "column": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        }
+                      },
+                      "required": [
+                        "line",
+                        "column"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "file",
+                "job_id",
+                "scope",
+                "source_location"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20000
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "commit_id",
+          "timestamp",
+          "parent_id",
+          "parent_count",
+          "comparison_basis",
+          "analysis_status",
+          "snapshot_status",
+          "source_status",
+          "decision",
+          "reasons",
+          "events",
+          "dependency_changes",
+          "policy_results",
+          "diagnostics",
+          "gap"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    },
+    "open_grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "workflow": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "job_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "level": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "level_since_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "level_since_timestamp": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+          },
+          "level_origin": {
+            "enum": [
+              "observed_change",
+              "present_at_earliest_available_snapshot"
+            ]
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "first_observed_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "first_observed_timestamp": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+          }
+        },
+        "required": [
+          "workflow",
+          "job_id",
+          "scope",
+          "level",
+          "level_since_commit",
+          "level_since_timestamp",
+          "level_origin",
+          "uncertainty",
+          "first_observed_commit",
+          "first_observed_timestamp"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 20000
+    },
+    "open_grants_status": {
+      "enum": [
+        "complete",
+        "unknown"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "commits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "events": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "dependency_changes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "gaps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "open_grants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "unknown_permissions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "commits",
+        "events",
+        "dependency_changes",
+        "gaps",
+        "open_grants",
+        "unknown_permissions"
+      ],
+      "additionalProperties": false
+    },
+    "cache": {
+      "type": "object",
+      "properties": {
+        "workflow_analyses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "workflow_reuses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "workflow_analyses",
+        "workflow_reuses"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "commit_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "commit_id"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 20000
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2048
+      },
+      "maxItems": 30
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_type",
+    "scanner_version",
+    "parser_version",
+    "evaluation",
+    "resolved_ref",
+    "requested_count",
+    "order",
+    "boundary",
+    "analysis_status",
+    "exit_code",
+    "policy",
+    "filters",
+    "commits",
+    "open_grants",
+    "open_grants_status",
+    "summary",
+    "cache",
+    "diagnostics",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

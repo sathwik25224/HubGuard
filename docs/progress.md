@@ -1020,3 +1020,117 @@ still match the clean-install-tested wheel; verification remains **541 passed,
 records are excluded. Browser visual acceptance remains unverified as described
 above. This authorization covers a source update, not a packaged release,
 deployment or external repository rename.
+
+## Committed permission history — 2026-12-22
+
+Implemented feature 03 from clean source revision `a5a22cc`. Added a local
+`history` command, isolated read-only Git plumbing, a committed-blob file adapter,
+run-local sanitized analysis cache, first-parent timeline, closed JSON schema,
+offline HTML, filters, current-policy evaluation and optional local dependency
+changes. Existing snapshot construction accepts injected discovery while ordinary
+disk behavior remains unchanged. No source-repository commit, push, deployment or
+account change was made. Commits exist only in explicitly synthetic test/demo
+repositories created for acceptance.
+
+Setup and actual installed CLI demo:
+
+```bash
+uv sync --locked --group build --python 3.12
+.venv/bin/python examples/make_history_demo.py --output work/history/demo
+.venv/bin/hubgrard history work/history/demo --last 100 --ref HEAD --format json --output outputs/history/demo-final.json
+.venv/bin/hubgrard history work/history/demo --format html --output outputs/history/demo-final.html
+```
+
+Use fresh fixture/output paths on repeat runs; existing paths are not replaced.
+The four-commit read → write → unchanged → read demonstration produced:
+
+| Evidence | Commit ID | Actual result |
+| --- | --- | --- |
+| Verified root | `cbaf8a99d2c64df3269168e54fd402be68640424` | `contents: read` added |
+| Increase | `b634a87f22c2762bd7b61a87b1c34bd6cd1c543e` | `read` → `write`, `REVIEW_REQUIRED` |
+| Unchanged | `5e3081f2e2997f53ff9c4bac903db02f934aa7f5` | Zero permission changes |
+| Reduction | `1656158238c0e8e16bcef8f899decd18559d2668` | `write` → `read` |
+
+Both JSON and HTML demo commands exited **1**, preserving the default policy's
+review requirement for the historical increase. The range had **4 commits,
+3 events, 0 gaps**, one currently open read grant, two workflow analyses and two
+cache reuses. These are simulated declarations, not live workflow execution,
+authenticated approval or measured token use.
+
+Final verification commands:
+
+```bash
+.venv/bin/python -m pytest -q --junitxml=outputs/history/regression-final.xml
+work/review-tools/bin/ruff check --select E4,E7,E9,F,I,UP,B src tests examples/make_history_demo.py
+work/review-tools/bin/ruff format --check src/hubgrard/history src/hubgrard/reporting/history_report.py tests/test_history.py examples/make_history_demo.py
+work/review-tools/bin/bandit -q -r src -f json -o outputs/history/bandit-final.json
+.venv/bin/python work/history/verify_install.py
+.venv/bin/python work/history/benchmark.py
+git diff --check
+```
+
+The full regression suite passed **569 tests, 0 failed, 0 skipped**, including
+**28 history tests**. The focused existing baseline passed 30 tests after correcting
+an initial command that referenced a nonexistent test file. The first new history
+regression failed before implementation. Intermediate failures found an unresolved
+local schema reference and a fixture assertion that incorrectly assumed event
+ordering by scope; these were fixed and all checks rerun. Lint and formatting
+checks passed. Bandit finished with **0 unsuppressed findings and 0 errors**;
+scoped B404/B603 suppressions document the reviewed controlled-Git subprocess use,
+including the exception-only import. Existing suppression-comment warnings remain
+in the local log. No type checker is configured, so no type-check pass is claimed.
+
+Tests cover true roots, an additional baseline outside a truncated range, shallow
+and missing-parent boundaries, merge attribution, detached HEAD, annotated/packed
+refs, malformed workflows, renames, repeated blobs, unsafe metadata/redirections,
+symlink/gitlink entries, invalid refs/counts, unusual/hostile filenames, oversized
+blobs, output safety, unknown intervals, policy equivalence, dependency changes,
+private-value exclusion, report integrity and zero attempted Python sockets.
+HEAD, refs, index, worktree and untracked file bytes/modes/mtimes remained unchanged
+in the dedicated synthetic preservation test. Git is configured with no network
+protocols or lazy fetching and never loads target configuration; socket monkeypatch
+coverage is not a browser-level or operating-system network trace.
+
+The generated 100-commit sample completed in **1.808 seconds**, exit **1**, with
+**2 workflow analyses, 98 cache reuses, 0 gaps**. All **116 synthetic repository
+files** retained bytes, modes and mtimes. Counters describe whole workflow analyses
+and avoided repeated parser/analysis passes, not individual YAML parser calls.
+Timing includes CLI startup and JSON generation and is one local sample, not a
+cross-platform performance guarantee.
+
+Clean wheel and sdist builds installed successfully in separate offline
+environments, using existing cached hash-pinned dependencies. Both passed isolated
+imports, CLI help, deterministic history JSON, HTML and filters. Packaged code and
+resources matched source, including the schema/template; sdist contents included
+the guide, tests and fixture generator and excluded work/output environments.
+Per installation, four legacy scan cases, two comparison cases (including tracked
+dependencies) and one exposure case matched the prior package exactly. Across
+installation checks, all **70 synthetic target/example files** retained bytes and
+mtimes. Dependencies, `pyproject.toml` and `uv.lock` are unchanged. No fresh
+dependency vulnerability audit is claimed for this dependency-free feature.
+
+The implementation uses Git 2.53.0 on Linux/Python 3.12. Design trade-off: temporary
+trusted bare control metadata avoids interpreting hostile repository configuration
+while retaining Git's maintained object decoder; this milestone rejects linked
+worktrees, alternate stores, bare inputs and SHA-256 repositories. Historical
+approval replay is explicitly unsupported and approval-aware policies fail closed.
+Existing report formats, snapshots, contexts and approval journals are unchanged.
+No persistent cache or migration is introduced. [The feature guide](history.md)
+contains limits, exact setup, policy/exit behavior and rollback instructions.
+
+Browser visual checks were not run; local-file preview remains unavailable in
+this environment. Automated markup/CSP/escaping checks passed. Non-Linux behavior,
+hostile concurrent repository metadata mutation, live GitHub workflow execution,
+cloud trust and authenticated historical approval evidence remain unverified or
+unsupported. Next steps are authorized browser acceptance and separate designs
+for linked-worktree support or authenticated historical approvals. No skipped test
+is counted as passing, and source publishing still requires separate authorization.
+
+### History feature publication — 2026-12-22
+
+The maintainer subsequently authorized updating the existing GitHub repository.
+Publication includes the 20 history feature source, test, example and documentation
+files. The verified regression result is 569 passed, 0 failed and 0 skipped;
+packaged source and resources still match the clean-install-tested wheel.
+Local reports, build artifacts, temporary repositories and approval records are
+excluded. Dependencies and existing Git history are unchanged.
