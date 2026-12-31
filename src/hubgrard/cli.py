@@ -235,7 +235,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     from .history.cli import run as run_history
 
     add_history_command(subparsers)
+    from .observations.cli import add_command as add_usage_command
+    from .observations.cli import run as run_usage
+
+    add_usage_command(subparsers)
     args = parser.parse_args(argv)
+    if args.command == "usage":
+        return run_usage(args)
     if args.command == "history":
         return run_history(args)
     if args.command == "exposure":

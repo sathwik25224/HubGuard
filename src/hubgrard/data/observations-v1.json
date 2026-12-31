@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "native"
+              },
+              "version": {
+                "const": "1.0"
+              }
+            },
+            "required": [
+              "type",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "provenance_status": {
+            "enum": [
+              "unverified",
+              "verified",
+              "simulated"
+            ]
+          },
+          "repository_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}(?![\\s\\S])",
+            "maxLength": 201
+          },
+          "commit_id": {
+            "type": "string",
+            "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})(?![\\s\\S])",
+            "maxLength": 64
+          },
+          "workflow": {
+            "type": "string",
+            "pattern": "^\\.github/workflows/[A-Za-z0-9_.-]{1,120}\\.ya?ml(?![\\s\\S])",
+            "maxLength": 143
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,99}(?![\\s\\S])",
+            "maxLength": 100
+          },
+          "context_fingerprint": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+                "maxLength": 64
+              }
+            ]
+          },
+          "run_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}(?![\\s\\S])",
+            "maxLength": 20
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "matrix": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.+-]{1,80}(?![\\s\\S])",
+              "maxLength": 80
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.+-]{1,80}(?![\\s\\S])",
+                  "maxLength": 80
+                },
+                {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "trigger": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]{0,63}(?![\\s\\S])",
+            "maxLength": 64
+          },
+          "completed_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?![\\s\\S])",
+            "maxLength": 20
+          },
+          "outcome": {
+            "enum": [
+              "success",
+              "failure",
+              "cancelled",
+              "skipped",
+              "timed_out",
+              "neutral"
+            ]
+          },
+          "coverage": {
+            "enum": [
+              "complete",
+              "partial",
+              "none",
+              "skipped"
+            ]
+          },
+          "evidence_kind": {
+            "enum": [
+              "measured_operation",
+              "reported_recommendation"
+            ]
+          },
+          "scopes": {
+            "type": "object",
+            "properties": {
+              "actions": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "artifact-metadata": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "attestations": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "checks": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "code-quality": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "contents": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "deployments": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "discussions": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "issues": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "packages": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "pages": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "pull-requests": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "security-events": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "statuses": {
+                "enum": [
+                  "none",
+                  "read",
+                  "write"
+                ]
+              },
+              "id-token": {
+                "enum": [
+                  "none",
+                  "write"
+                ]
+              },
+              "copilot-requests": {
+                "enum": [
+                  "none",
+                  "write"
+                ]
+              },
+              "models": {
+                "enum": [
+                  "none",
+                  "read"
+                ]
+              },
+              "vulnerability-alerts": {
+                "enum": [
+                  "none",
+                  "read"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "source",
+          "provenance_status",
+          "repository_id",
+          "commit_id",
+          "workflow",
+          "job_id",
+          "context_fingerprint",
+          "run_id",
+          "attempt",
+          "matrix",
+          "trigger",
+          "completed_at",
+          "outcome",
+          "coverage",
+          "evidence_kind",
+          "scopes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "additionalProperties": false
+}

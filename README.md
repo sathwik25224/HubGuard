@@ -22,7 +22,7 @@ it does not establish cloud access.
 | Version | `1.0.0rc1` — local MVP release candidate; no packaged release published |
 | Runtime | Python 3.12; Linux/POSIX filesystem protections |
 | Default operation | Offline, read-only analysis; no GitHub credentials |
-| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.2` / `4.2` with exposure; standalone exposure/history `1.0` |
+| Reports | Scan/snapshot `1.0`, advice `2.0`, review `3.2` / `4.2` with exposure; standalone exposure/history/usage `1.0` |
 | Release evidence | [Progress and verification](docs/progress.md#day-4--context-bound-approvals-and-release-preparation) |
 | License | No license selected; owner decision required before an open-source release |
 
@@ -53,6 +53,17 @@ that added, increased or removed declared access. The offline first-parent timel
 uses committed objects, preserves the working copy and labels shallow or failed
 comparisons as gaps. It evaluates history under today's trusted rules. See the
 [history guide](docs/history.md) for HTML output, filters and the synthetic demo.
+
+## Imported runtime observations
+
+Use `hubgrard usage PATH --repo-id owner/repo --commit COMMIT --import FILE
+--format json` to compare local evidence with declared permissions. Explicit
+external trust assertions are required before imported records contribute to
+observed levels. Reports distinguish measured operations from recommendations,
+retain observed writes, and show skipped jobs, missing scenarios and unknown use.
+Imports never change scan findings, approvals or policy decisions. See the
+[observations guide](docs/observations.md) for the native format, trust configuration,
+CLI table, offline HTML and reproducible synthetic demo.
 
 ## Capabilities
 

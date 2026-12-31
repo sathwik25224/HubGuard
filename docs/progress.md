@@ -1134,3 +1134,121 @@ files. The verified regression result is 569 passed, 0 failed and 0 skipped;
 packaged source and resources still match the clean-install-tested wheel.
 Local reports, build artifacts, temporary repositories and approval records are
 excluded. Dependencies and existing Git history are unchanged.
+
+## Feature 04 — Imported permission observations (2026-12-31)
+
+Implemented `hubgrard usage` in the existing clean trusted checkout. The command
+imports local native evidence and compares it with existing declared permissions;
+it does not instrument workflows or collect runtime traffic. Work is local: no
+source commit, push, publishing, deployment or account change was performed.
+No dependencies, lockfile entries, approval records or existing report versions
+were changed. Target workflows, comments and imported values are treated as data.
+
+The new `observations` package provides strict versioned JSON validation,
+no-follow reads, external digest-bound trust assertions, identity/context/matrix
+matching, quarantine, deduplication and highest-level aggregation. The CLI table
+and optional scriptless HTML use existing report infrastructure. JSON contains
+safe structured metadata, separate rejected/quarantined totals, coverage scenarios,
+age, provenance and manual verification guidance. Raw scripts, environments,
+headers and arbitrary imported fields are excluded. Observations never enter the
+scanner's findings or policy/approval decision functions.
+
+Decisive trade-off: a closed native format and separately selected trust assertions
+provide local evidence review without inventing vendor provenance or integrating
+recommendations into security decisions. Monitor and Advisor documentation were
+inspected; no genuine versioned export fixture meeting the attribution contract
+was verified, so no adapter or vendor compatibility is claimed. The mapping guide
+preserves the distinction between recommendations and measured operations.
+
+Exact setup and installed CLI demo:
+
+```bash
+uv sync --locked --group build --python 3.12
+.venv/bin/hubgrard usage examples/observations/repository \
+  --repo-id demo/project --commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+  --import examples/observations/native.json \
+  --trust examples/observations/trust.json \
+  --as-of 2026-12-31T12:00:00Z --format json
+```
+
+Actual simulated output: **4 accepted records, 4 runs, 4 attempts, 1 skipped job**;
+`contents` and `packages` retain `observed_write`, with provenance `simulated`, no
+rejections/quarantine and exit **0**. Repeating with
+`examples/observations/without-release.json` produced **3 accepted records**,
+`contents: observed_read`, `packages: no_data`, missing trigger `release`, one
+skipped job and exit **0**, with coverage warnings. The simulated commit identity
+is not a real checkout assertion. `--as-of` intentionally pins demo age; production
+review defaults to current UTC. JSON and HTML outputs were exercised under
+`outputs/observations/`, outside the synthetic target, using fresh paths.
+
+Verification commands actually run:
+
+```bash
+.venv/bin/python -m pytest -q tests/test_cli.py tests/test_snapshot.py tests/test_exposure.py
+.venv/bin/python -m pytest -q tests/test_observations.py
+.venv/bin/python -m pytest -q --junitxml=outputs/observations/regression-final.xml
+work/review-tools/bin/ruff check --select E4,E7,E9,F,I,UP,B src tests
+work/review-tools/bin/ruff format --check src/hubgrard/observations src/hubgrard/reporting/usage.py tests/test_observations.py
+work/review-tools/bin/bandit -q -r src -f json -o outputs/observations/bandit.json
+.venv/bin/python work/observations/verify_install.py
+git diff --check
+```
+
+The focused pre-change baseline passed **55 tests**. The two key acceptance tests
+first failed because the observation package did not exist. After implementation,
+**75 focused tests** passed; two further trailing-newline validation cases were
+added during review. The final full regression passed **646 tests, 0 failed,
+0 skipped**, including **77 observation tests**. An earlier full run passed 644
+before those two additions. Lint initially found two test import-order issues;
+they were corrected, and final lint and formatting passed. Bandit reported
+**0 unsuppressed findings and 0 errors**; existing suppression-comment warnings
+remain in its output. No type checker is configured, and no type-check pass is
+claimed. There are no new dependencies and no fresh vulnerability audit is claimed.
+
+Coverage includes wrong repository/commit/job/workflow, absent/self-asserted/stale
+trust, future and aged evidence, conflicting fingerprints, mixed attempts,
+Cartesian/include/exclude matrices, dynamic/oversized matrices, exact and
+conflicting duplicates, inconsistent run metadata, missing and skipped evidence,
+recommendation separation, sensitive field sentinels, terminal/HTML escaping,
+duplicate JSON keys, invalid scope-specific levels, byte/depth/count bounds,
+symlinks, FIFOs, linked/target-local trust, output overwrite/target-write refusal,
+and unchanged original scan and policy results. The preservation test confirmed
+unchanged target bytes/modes/mtimes. A socket-rejection test ran the actual usage
+pipeline without attempted Python network access; no OS-level network trace is
+claimed.
+
+Offline wheel and source-distribution builds installed into two new isolated
+Python 3.12 environments using cached, hash-pinned dependencies. Both passed all
+module imports, command help, both deterministic JSON demos and offline HTML.
+Packaged Python/resources matched source and contained both schemas/template;
+the sdist included the guide, tests and native synthetic fixtures and excluded
+work/output environments. Per installation, **4 legacy scans, 2 comparisons,
+1 history and 1 exposure** matched the prior installed package exactly. All
+**74 synthetic fixture files** retained bytes, modes and mtimes. Detailed local
+results are in `outputs/observations/installation.json`; build cache location
+warnings were checked against actual archive contents.
+
+Limits and unsupported cases are documented in [the feature guide](observations.md):
+256 KiB/import, 8 imports, 1,000 records, 8 KiB/record, JSON depth 12, bounded static
+matrices/scenarios, and the existing safe scanner/output budgets. Dynamic matrices
+fail incomplete; vendor adapters, authenticated live provenance and independent
+checkout-to-commit proof are not implemented. An external trust assertion is an
+operator decision, not proof of measured behavior. Missing context fingerprints
+remain visible as unbound evidence. No live workflow, browser visual, non-POSIX or
+hostile concurrent filesystem-mutation validation was performed. Automated HTML
+escaping/CSP checks passed. No skipped test is counted as passing.
+
+Next steps, only with separate scope: obtain a genuine versioned vendor fixture
+for a conservative adapter and independently verified attribution; perform visual
+acceptance of the optional HTML view. Rollback needs no migration: stop using
+`usage`; the existing scanner/policy/approval commands and stored data are unchanged.
+
+### Observations feature publication — 2026-12-31
+
+The maintainer subsequently authorized updating the existing GitHub repository.
+Publication includes 23 feature source, test, synthetic example and documentation
+files. Prepublication verification confirmed 646 passed, 0 failed and 0 skipped,
+and all 134 packaged source/resource files still matched the tested wheel.
+Local reports, build environments and actual approval records are excluded.
+The example trust assertions are explicitly simulated. Dependencies and existing
+Git history remain unchanged.

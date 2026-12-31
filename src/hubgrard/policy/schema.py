@@ -72,6 +72,8 @@ def validator(name: str) -> Draft202012Validator:
         "dependency_manifest_schema.json",
         "exposure_schema.json",
         "history_schema.json",
+        "observations-v1.json",
+        "observation-trust-v1.json",
     }:
         raise InputError("invalid_schema", "Unsupported schema.")
     schema = json.loads(files("hubgrard.data").joinpath(name).read_text())

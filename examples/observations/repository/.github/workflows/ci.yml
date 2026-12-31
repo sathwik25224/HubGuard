@@ -1,0 +1,8 @@
+# Synthetic input only; Hubgrard never executes this workflow.
+on: [push, release]
+jobs:
+  publish:
+    permissions: {contents: write, packages: write}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo synthetic-observation-demo

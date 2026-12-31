@@ -6,6 +6,7 @@ Malicious paths/arguments are not echoed in failure messages; JSON is ASCII-esca
 | Command | Arguments and options |
 | --- | --- |
 | `scan PATH` | `--format text/json`; complete findings exit 0, incomplete/no workflows 2 |
+| `usage PATH` | Required `--repo-id owner/repo --commit COMMIT`; repeated `--import FILE`, external `--trust FILE`, `--as-of UTC`, `--max-age-days N`, `--format text/json/html`, `--output FILE`; advisory only, see [observations](observations.md) |
 | `advise PATH` | `--format text/json`, `--patch-preview`, `--no-ai` or `--explain local` |
 | `compare BASE HEAD` | `--policy NAME/FILE`, `--mode new_changes/full_repository/audit`, `--format text/json/html`, `--output FILE` or `--out DIR`, `--ci` |
 | `check PATH` | Same report/policy options; full-repository mode by default |

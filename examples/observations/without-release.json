@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "records": [
+    {
+      "source": {
+        "type": "native",
+        "version": "1.0"
+      },
+      "provenance_status": "unverified",
+      "repository_id": "demo/project",
+      "commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "workflow": ".github/workflows/ci.yml",
+      "job_id": "publish",
+      "context_fingerprint": "36a7d9a08811d82b5a592324e844291143c34acb2f4005b726851f7e1a98c815",
+      "run_id": "1",
+      "attempt": 1,
+      "matrix": {},
+      "trigger": "push",
+      "completed_at": "2026-12-30T12:00:00Z",
+      "outcome": "success",
+      "coverage": "complete",
+      "evidence_kind": "measured_operation",
+      "scopes": {
+        "contents": "read"
+      }
+    },
+    {
+      "source": {
+        "type": "native",
+        "version": "1.0"
+      },
+      "provenance_status": "unverified",
+      "repository_id": "demo/project",
+      "commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "workflow": ".github/workflows/ci.yml",
+      "job_id": "publish",
+      "context_fingerprint": "36a7d9a08811d82b5a592324e844291143c34acb2f4005b726851f7e1a98c815",
+      "run_id": "2",
+      "attempt": 1,
+      "matrix": {},
+      "trigger": "push",
+      "completed_at": "2026-12-30T12:00:00Z",
+      "outcome": "success",
+      "coverage": "complete",
+      "evidence_kind": "measured_operation",
+      "scopes": {
+        "contents": "read"
+      }
+    },
+    {
+      "source": {
+        "type": "native",
+        "version": "1.0"
+      },
+      "provenance_status": "unverified",
+      "repository_id": "demo/project",
+      "commit_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "workflow": ".github/workflows/ci.yml",
+      "job_id": "publish",
+      "context_fingerprint": "36a7d9a08811d82b5a592324e844291143c34acb2f4005b726851f7e1a98c815",
+      "run_id": "4",
+      "attempt": 1,
+      "matrix": {},
+      "trigger": "release",
+      "completed_at": "2026-12-30T12:00:00Z",
+      "outcome": "skipped",
+      "coverage": "skipped",
+      "evidence_kind": "measured_operation",
+      "scopes": {}
+    }
+  ]
+}

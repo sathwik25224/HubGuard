@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-{{ css_hash }}'; img-src 'none'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Hubgrard · Imported usage observations</title>
+<style>{{ css }}</style>
+</head>
+<body>
+<main>
+<h1>Hubgrard · Imported usage observations</h1>
+<p>{{ report.analysis_status }} · Advisory only · Scan decisions unchanged</p>
+<p>Runtime access is not established by these imports.</p>
+<dl>{% for key, value in report.summary.items() %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+{% for job in report.jobs %}
+<section>
+<h2>{{ job.workflow }} · {{ job.job_id }}</h2>
+<p>Runs: {{ job.coverage.distinct_runs }} · Attempts: {{ job.coverage.distinct_attempts }} · Skipped jobs: {{ job.coverage.skipped_jobs }}</p>
+<p>Provenance: {{ job.coverage.provenance|join(', ') }} · Warnings: {{ job.coverage.warnings|join(', ') }}</p>
+<p>Missing triggers: {{ job.coverage.missing_triggers|join(', ') }}</p>
+<p>Missing matrix variants: {{ job.coverage.missing_matrix_variants|join(', ') }}</p>
+<table><caption>Declared permissions and imported evidence</caption>
+<thead><tr><th scope="col">Scope</th><th scope="col">Declared</th><th scope="col">Observed</th><th scope="col">Coverage</th><th scope="col">Manual verification</th></tr></thead>
+<tbody>{% for row in job.scopes %}<tr><td>{{ row.scope }}</td><td>{{ row.declared_level }}</td><td>{{ row.state }} ({{ row.observed_level }})</td><td>{{ row.coverage }}</td><td>{{ row.suggested_manual_verification|join(' ') }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endfor %}
+{% for kind in ('rejected', 'quarantined') %}<h2>{{ kind }}</h2><ul>{% for entry in report[kind] %}<li>Import {{ entry.import_index }}, record {{ entry.record_index }}: {{ entry.reason }}</li>{% endfor %}</ul>{% endfor %}
+<h2>Limitations</h2><ul>{% for limitation in report.limitations %}<li>{{ limitation }}</li>{% endfor %}</ul>
+</main>
+</body>
+</html>

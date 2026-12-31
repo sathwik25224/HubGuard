@@ -1,5 +1,20 @@
 # Architecture
 
+## Imported observations
+
+`observations.importer` validates bounded local native JSON and separately selected,
+byte-bound trust assertions. `observations.matching` checks repository, commit,
+context, job and static matrix identities. `observations.aggregate` reuses the
+existing snapshot over one discovered byte set, retains the highest compatible
+measured level and reports rejected evidence and coverage gaps. A separate bounded
+matrix pass uses the same safe YAML parser; no expressions are evaluated.
+`reporting.usage` reuses the protected output writer and offline HTML renderer.
+Imported observations never enter the policy, approval or remediation pipeline.
+Existing report formats and the dependency lockfile remain unchanged. See the
+[observations guide](observations.md) for bounds and provenance limitations.
+
+## Existing review pipeline
+
 Hubgrard retains one discovery/parser/permission pipeline. `scan` reports explicit
 permission declarations; `advise` adds offline evidence and optional constrained
 local explanations. `comparison.snapshot` reuses a bounded discovery result and

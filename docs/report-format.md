@@ -1,5 +1,11 @@
 # Report format 1.0
 
+The independent `usage` report also uses version `1.0`, distinguished by
+`report_type: "usage"`. Its native input schemas, provenance handling, coverage
+states, safe metadata and exit behavior are documented in
+[imported observations](observations.md#report-and-exit-behavior). It does not
+change the existing scan or review formats described below.
+
 Scan reports retain the Day 1 JSON schema and PG001–PG003 rule IDs. Day 2 updates
 the scanner version to 0.2.0 and adds a separate advice schema; the package rename
 did not change saved report fields or require data migration.
